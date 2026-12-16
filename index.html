@@ -249,6 +249,92 @@ body{background:#050505}
   .backup .btn{flex:1}
   .edit .grid2{grid-template-columns:1fr 1fr}
 }
+/* ---------- avatares ilustrados ---------- */
+.av svg{display:block;width:100%;height:100%;border-radius:50%}
+.av.ill{background:none;overflow:hidden}
+.av.xs{width:22px;height:22px;font-size:11px;box-shadow:none}
+/* ---------- Mi turno: avatar vertical + botón al lado ---------- */
+.prof.tall{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:stretch}
+.avtall{width:120px;aspect-ratio:100/132;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.avtall svg{display:block;width:100%;height:100%}
+.pside{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.pside .turnbox{margin-top:0}
+.pside .lockline{margin-top:0}
+@media(max-width:420px){.prof.tall{grid-template-columns:96px minmax(0,1fr);gap:12px}.avtall{width:96px}}
+/* ---------- campana de avisos ---------- */
+.bell{position:relative;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;color:#cfd8e6;cursor:pointer}
+.bell:hover{border-color:#555;color:#fff}
+.bell b{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;display:grid;place-items:center;box-shadow:0 0 0 3px #000}
+.bell b:empty{display:none}
+.bell.ring svg{animation:ring .9s ease}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-15deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}}
+/* ---------- bandeja por aprobar ---------- */
+.inbox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 22px}
+.inbox.hot{border-color:rgba(245,165,36,.55)}
+.irow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.irow .info{flex:1;min-width:150px}
+.irow .t{font-size:13px;font-weight:700;color:#fff}
+.irow .s{font-size:11px;color:var(--muted)}
+.irow .ago{font-size:11px;color:var(--muted);white-space:nowrap}
+.allok{padding:14px 4px 4px;font-size:13px;color:#6ee7a0}
+/* ---------- rechazadas plegadas ---------- */
+.fold{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.foldbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:rgba(255,255,255,.03);border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.foldbtn:hover{color:#fff;background:rgba(255,255,255,.06)}
+.foldbtn .car{transition:transform .2s}.foldbtn[aria-expanded=true] .car{transform:rotate(90deg)}
+.mini{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:12px;color:var(--muted)}
+.mini b{color:#cfd8e6;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.mini .d{margin-left:auto;white-space:nowrap}
+.morebtn{width:100%;margin-top:6px;border:1px dashed var(--line);background:none;border-radius:10px;padding:7px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+/* ---------- arrastrar trabajadores entre áreas ---------- */
+.dz{position:relative;transition:border-color .15s,background .15s}
+.dz.over{border-color:var(--red);background:rgba(225,38,29,.08)}
+.dz.over::after{content:attr(data-drop);display:block;margin-top:8px;padding:8px;border-radius:10px;border:1.5px dashed var(--red);color:#ff8a83;font-size:12px;font-weight:700;text-align:center}
+.wrow{cursor:grab;user-select:none;-webkit-user-select:none}
+.wrow .grip{width:18px;height:30px;display:grid;place-items:center;color:#5b6475;touch-action:none;flex:none}
+.wrow:hover .grip{color:#cfd8e6}
+.wrow.ghosted{opacity:.25}
+.wrow.flash{animation:flash 1.4s ease}
+@keyframes flash{0%,40%{background:rgba(225,38,29,.22)}100%{background:transparent}}
+.dragghost{position:fixed;z-index:80;pointer-events:none;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border-radius:12px;background:#24242a;border:1px solid var(--red);box-shadow:0 18px 40px rgba(0,0,0,.6);font-size:13px;font-weight:700;transform:rotate(-2deg);white-space:nowrap}
+body.dragging,body.dragging *{cursor:grabbing!important}
+/* ---------- editor de avatar ---------- */
+.avedit{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;margin-top:12px}
+.avbig{width:110px;height:110px;border-radius:20px;overflow:hidden}
+.avbig svg{width:100%;height:100%;display:block}
+.grp{margin-top:8px}.grp:first-child{margin-top:0}
+.grp>span{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.hairs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.hairs button{padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:none;aspect-ratio:1/1;cursor:pointer}
+.hairs button svg{width:100%;height:100%;display:block}
+.hairs button[aria-pressed=true]{border-color:var(--red)}
+.sws{display:flex;gap:6px;flex-wrap:wrap}
+.swb{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.12);padding:0;cursor:pointer}
+.swb[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}
+.tgs{display:flex;gap:6px;flex-wrap:wrap}
+.tgs button{border:1px solid var(--line);background:#141418;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:#cfd8e6;cursor:pointer}
+.tgs button[aria-pressed=true]{background:#fff;color:#111}
+@media(max-width:700px){.avedit{grid-template-columns:1fr}.hairs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* ---------- avisos por correo (panel) ---------- */
+.mcfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.seg2 button{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;color:#cfd8e6;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.chkline{display:flex;align-items:center;gap:9px;font-size:13px;color:#cfd8e6;margin-top:10px}
+.chkline input{width:18px;height:18px;accent-color:var(--red)}
+.mailrow{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;border-top:1px solid var(--line)}
+.mailrow .em{margin-left:auto;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.mailrow .em.no{color:#ffc565}
+@media(max-width:1020px){.mcfg{grid-template-columns:1fr}}
+/* ---------- buzón simulado (solo demo) ---------- */
+.outbtn{position:fixed;right:14px;bottom:14px;z-index:70;display:flex;align-items:center;gap:8px;border:1px solid #2a2a2f;background:#1d2840;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.outbtn b{background:var(--red);border-radius:99px;padding:1px 7px;font-size:11px}
+.outbtn b:empty{display:none}
+.outbox{position:fixed;top:0;right:0;bottom:0;z-index:75;width:min(560px,100%);background:#111114;border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);overflow:auto;padding:18px;transform:translateX(105%);transition:transform .25s ease}
+.outbox.open{transform:none}
+.omail{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px;background:#f1f1ee}
+.omh{background:#1c1c20;padding:10px 14px;font-size:12px;color:#cfd8e6;line-height:1.6}
+.omh b{color:#fff}
 </style>
 </head>
 <body>
@@ -267,6 +353,7 @@ body{background:#050505}
       <span class="app">Portal de Vacaciones</span>
     </div>
     <div class="hright" id="hright" hidden>
+      <button class="bell" id="bell" data-act="bell" hidden aria-label="Solicitudes por aprobar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Por aprobar<b id="bellN"></b></button>
       <span class="who" id="who"></span>
       <button class="switch" id="adminBtn" data-act="admin" aria-pressed="false"><i></i>Administrador</button>
       <button class="small" data-act="logout">Salir</button>
@@ -296,6 +383,10 @@ body{background:#050505}
         <div class="head"><h3 style="margin:0">Trabajadores y PIN</h3><button class="small" data-act="newWorker">＋ Nuevo trabajador</button></div>
         <div id="admEdit"></div>
         <div id="admWorkers" class="areas"></div>
+      </div>
+      <div class="sect">
+        <div class="head"><h3 style="margin:0">Avisos por correo</h3><span class="sub" style="margin:0">Quién recibe qué</span></div>
+        <div id="admMail"></div>
       </div>
       <div class="sect">
         <div class="head"><h3 style="margin:0">Registro de actividad</h3><span class="sub" style="margin:0">Últimos movimientos</span></div>
@@ -336,6 +427,12 @@ body{background:#050505}
   </div>
 </div>
 
+<button class="outbtn" id="outBtn" data-act="outOpen" hidden>✉️ Correos enviados <b id="outN"></b></button>
+<aside class="outbox" id="outbox" aria-label="Correos enviados (simulados)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Correos enviados</h2><button class="small" data-act="outClose">Cerrar</button></div>
+  <div class="sub" style="margin-top:4px">Simulación: en la app real llegan a cada bandeja de correo. Las direcciones son de ejemplo.</div>
+  <div id="outList"></div>
+</aside>
 <script src="core.js"></script>
 <script>
 (function(){
@@ -378,6 +475,7 @@ async function call(body){
       demoStore=demoStore||memStore();
       const r=await C.handle(demoStore,{method:body?'POST':'GET',body:body&&JSON.parse(JSON.stringify(body)),ip:'demo',session:demoTok},{ADMIN_MASTER_PIN:DEMO_MASTER});
       if(r.setSession!==undefined)demoTok=r.setSession||null;
+      if(r.mails)setTimeout(()=>demoMails(r.mails),400);
       return r.body;
     }
     const res=await fetch(API,body
@@ -408,7 +506,7 @@ const chime=()=>tone([[660,.14],[990,.3]],'sine');
 /* ---------- estado ---------- */
 const colsFor=()=>innerWidth<=700?1:innerWidth<=1020?2:3;
 const S={db:null,sels:[],pick:null,offset:0,cols:colsFor(),toasts:[],pins:{},log:[],
-  editing:null,editFor:undefined,modal:null,busy:0,sig:'',master:false,shownUnseen:''};
+  editing:null,editFor:undefined,modal:null,busy:0,sig:'',master:false,shownUnseen:'',emails:{},cfg:null,open:{},more:{},flash:null,nOpen:-1};
 function W(id){return S.db.workers.find(w=>w.id===id)}
 const me=()=>S.db&&S.db.me&&S.db.me.id?W(S.db.me.id)||null:null;
 const isAdmin=()=>!!(S.db&&S.db.me&&S.db.me.admin);
@@ -433,6 +531,13 @@ function setState(st){
     }
   }
   if(wasAdmin&&!isAdmin()){S.pins={};S.log=[];S.editing=null;toast('info','Se cerró el modo administrador. Vuelve a ingresar tu PIN si lo necesitas.')}
+  const nOpen=st.requests.filter(r=>isOpen(r.status)).length;
+  if(S.nOpen>=0&&nOpen>S.nOpen&&canSeeInbox()){            // llegó una solicitud nueva: avisa al administrador
+    chime();const r=openReqs()[0],w=r&&W(r.workerId);
+    toast('warn',`🔔 Nueva solicitud${w?` de ${w.name}`:''}${r?`: ${frange(r.start,r.end)} (${dd(r.days)})`:''}.`,{label:'Revisar',fn:goInbox});
+    const b=$('bell');if(b){b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}
+  }
+  S.nOpen=nOpen;
   showUnseen();
   const sig=sigOf(st),changed=sig!==S.sig;S.sig=sig;
   return changed;
@@ -461,6 +566,8 @@ async function act(body){
   if(j.code==='auth'){toLogin(j.error);return j}
   if(j.state)setState(j.state);
   if(j.pins)S.pins=j.pins;
+  if(j.emails)S.emails=j.emails;
+  if(j.cfg)S.cfg=j.cfg;
   if(j.log)S.log=j.log;
   render();
   return j;
@@ -472,10 +579,10 @@ async function adminAct(body){
 }
 const refreshAdmin=()=>isAdmin()&&act({action:'adminData'});
 
-function toast(kind,text){
+function toast(kind,text,action){
   const id=uid();
-  S.toasts=[...S.toasts,{id,kind,text}].slice(-4);renderToasts();
-  setTimeout(()=>{S.toasts=S.toasts.filter(t=>t.id!==id);renderToasts()},kind==='err'||kind==='warn'?6500:4200);
+  S.toasts=[...S.toasts,{id,kind,text,action}].slice(-4);renderToasts();
+  setTimeout(()=>{S.toasts=S.toasts.filter(t=>t.id!==id);renderToasts()},action||kind==='err'||kind==='warn'?6500:4200);
 }
 function clearSel(){S.sels=[];S.pick=null}
 const selN=()=>S.sels.reduce((t,x)=>t+x.n,0);
@@ -493,7 +600,7 @@ function setLoginMode(master){
 }
 function toLogin(msg){
   clearTimeout(pollT);
-  S.db=null;S.pins={};S.log=[];S.editing=null;S.editFor=undefined;S.sig='';S.shownUnseen='';clearSel();
+  S.db=null;S.pins={};S.log=[];S.editing=null;S.editFor=undefined;S.sig='';S.shownUnseen='';S.nOpen=-1;S.emails={};S.cfg=null;clearSel();
   $('layout').hidden=true;$('hright').hidden=true;$('pause').hidden=true;$('bkBar').hidden=true;$('modal').hidden=true;
   $('login').hidden=false;document.title=TITLE;
   setLoginMode(false);
@@ -529,7 +636,7 @@ function startApp(st){
 function askPin(o){
   // o: {title, sub, avatar:{emoji,color}, ok:'Entrar', verify(pin)→respuesta del servidor, onOk(respuesta), onCancel}
   S.modal=o;
-  const av=$('mAv');av.textContent=o.avatar?o.avatar.emoji:'🔒';av.style.background=o.avatar?o.avatar.color:'var(--card2)';
+  const av=$('mAv');av.innerHTML=o.avatar?avSvg(o.avatar.av):'🔒';av.style.background=o.avatar?'none':'var(--card2)';
   $('mTitle').textContent=o.title;$('mSub').textContent=o.sub||'';$('mOk').textContent=o.ok||'Entrar';
   $('mErr').textContent='';$('mPin').value='';$('modal').hidden=false;
   setTimeout(()=>$('mPin').focus(),30);
@@ -554,7 +661,7 @@ $('mform').addEventListener('submit',async e=>{
 
 /* ---------- mensajes ---------- */
 function notice(w,title,text){
-  const av=$('nAv');av.textContent=w?w.emoji:'✉️';av.style.background=w?w.color:'var(--card2)';
+  const av=$('nAv');av.innerHTML=w?avSvg(w.av):'✉️';av.style.background=w?'none':'var(--card2)';
   $('nTitle').textContent=title;$('nText').textContent=text;$('notice').hidden=false;
   setTimeout(()=>$('nOk').focus(),30);
 }
@@ -567,7 +674,7 @@ async function enterTurn(){
   if(j.role==='active'){chime();toast('ok','Es tu turno: marca el día de inicio en el calendario.')}
   else{
     alarm();const a=active();
-    toast('warn',`⏳ ${a?`${a.emoji} ${a.name}`:'Otra persona'} está eligiendo sus días. Quedas en la fila de espera (posición ${j.pos}). Sonará un aviso cuando sea tu turno; deja esta página abierta.`);
+    toast('warn',`⏳ ${a?a.name:'Otra persona'} está eligiendo sus días. Quedas en la fila de espera (posición ${j.pos}). Sonará un aviso cuando sea tu turno; deja esta página abierta.`);
   }
 }
 async function leaveTurn(){
@@ -674,20 +781,129 @@ function monthHTML(y,m,own,others){
     if(sel){cls.push('sel');if(sel.conflict)cls.push('conf');edges(sel.start,sel.end)}
     else if(own[s]){const r=own[s];cls.push(isOpen(r.status)?'rev':'own');edges(r.start,r.end)}
     const o=others[s]||[];
-    const tip=[HOLIDAYS[s],...o.map(w=>`${w.emoji} ${w.name}`)].filter(Boolean).join(' · ');
+    const tip=[HOLIDAYS[s],...o.map(w=>w.name)].filter(Boolean).join(' · ');
     const dots=o.length?`<span class="dots">${o.slice(0,4).map(w=>`<i class="dot" style="background:${esc(w.color)}"></i>`).join('')}</span>`:'';
     cells+=`<div class="${cls.join(' ')}" data-day="${s}" title="${esc(tip)}"><span class="n">${d}</span>${dots}</div>`;
   }
   return `<div><p class="mname">${MESL[m]} ${y}</p><div class="grid">${DOW.map(x=>`<div class="dow">${x}</div>`).join('')}${cells}</div></div>`;
 }
 
+/* ---------- avatares ilustrados (todos con pelo) ---------- */
+const HAIRP={
+  corto:{f:'M30 47C27 28 38 20.5 50 20.5S73 28 70 47C67 36 60 31 50 31S33 36 30 47Z'},
+  lateral:{f:'M30 47C27 27 39 19.5 52 20.5C65 21.5 73 29 70 46C65 36 54 32.5 45 29.5C41 35 35 40 30 47Z'},
+  rapado:{f:'M31 44C30.5 28.5 39.5 23 50 23S69.5 28.5 69 44C64.5 35 58 32 50 32S35.5 35 31 44Z'},
+  rizado:{c:[[33,38,7],[38,29.5,8],[47,24.5,8.5],[56.5,25,8.5],[64,31,7.5],[67.5,39,6],[43,32,6],[54,32,6]]},
+  flequillo:{b:'M26.5 45C26.5 25 37.5 17.5 50 17.5S73.5 25 73.5 45V66H63V45H37V66H26.5Z',f:'M29 42C29 25.5 39 19 50 19S71 25.5 71 42Z'},
+  melena:{b:'M27 46C26 25.5 37 17.5 50 17.5S74 25.5 73 46L75.5 72Q66 76 61.5 68V42H38.5V68Q34 76 24.5 72Z',f:'M30 45C30 27 40 20.5 50 20.5S70 27 70 45C63.5 35 56 31.5 50 31.5C45.5 35.5 37.5 40 30 45Z'},
+  tomate:{b:'M50 8.5A10 10 0 1 1 49.99 8.5Z',f:'M30.5 45C29.5 28 39 20.5 50 20.5S70.5 28 69.5 45C66.5 35 59 30.5 50 30.5S33.5 35 30.5 45Z'},
+  largo:{b:'M25.5 46C25 25 37 17 50 17S75 25 74.5 46L78 90Q50 97 22 90Z',f:'M30 46C29 27 40 20 50 20S71 27 70 46C66 35.5 58 30 51 28C47 33.5 38.5 40.5 30 46Z'},
+  cola:{b:'M65 33C82 36 84 60 74 72C75 56 71 45 63 40Z',f:'M30.5 45C29.5 28 39 20.5 50 20.5S70.5 28 69.5 45C66.5 35 59 30.5 50 30.5S33.5 35 30.5 45Z'}
+};
+const HNAME={corto:'Corto',lateral:'Lateral',rapado:'Rapado',rizado:'Rizado',flequillo:'Flequillo',melena:'Melena',tomate:'Tomate',largo:'Largo',cola:'Cola'};
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
+  return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
+const HX=/^#[0-9a-f]{6}$/i;
+function avSvg(a,square){
+  a=a||{};const H=HAIRP[a.hair]||HAIRP.corto,ok=v=>HX.test(v||'');
+  const sk=ok(a.skin)?a.skin:'#efc4a2',hc=ok(a.hc)?a.hc:'#3f2a20',sh=ok(a.shirt)?a.shirt:'#203a5e',bg=ok(a.bg)?a.bg:'#eee3cc',dk=shade(sk,-.12);
+  const curls=H.c?H.c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hc}"/>`).join('')+`<path d="M31 45C30 33 39 27 50 27S70 33 69 45C65 37 58 34 50 34S35 37 31 45Z" fill="${hc}"/>`:'';
+  return `<svg viewBox="${square==='tall'?'6 -2 88 116.2':'0 0 100 100'}" aria-hidden="true">${square==='tall'?`<rect y="0" width="100" height="130" fill="${bg}"/><path d="M14.6 100C14 112 13.5 122 13 130H87C86.5 122 86 112 85.4 100Z" fill="${sh}"/>`:square?`<rect width="100" height="100" fill="${bg}"/>`:`<circle cx="50" cy="50" r="50" fill="${bg}"/>`}
+<path d="M15 101C16 84 29 75.5 42 73.5H58C71 75.5 84 84 85 101Z" fill="${sh}"/><path d="M15 101C16 84 29 75.5 42 73.5H44C33 77 24 86 23 101Z" fill="${shade(sh,.25)}" opacity=".35"/>
+${H.b?`<path d="${H.b}" fill="${hc}"/>`:''}<path d="M43 58H57V74L50 84.5L43 74Z" fill="${sk}"/><path d="M43 62Q50 67 57 62V58H43Z" fill="${dk}" opacity=".55"/>
+${sh.toLowerCase()==='#f2efe8'?'<path d="M43 74L50 84.5L57 74" fill="none" stroke="#c9c3b6" stroke-width="1.5"/>':''}
+<circle cx="31" cy="48.5" r="4.6" fill="${sk}"/><circle cx="69" cy="48.5" r="4.6" fill="${sk}"/><circle cx="31.5" cy="48.5" r="2" fill="${dk}" opacity=".6"/><circle cx="68.5" cy="48.5" r="2" fill="${dk}" opacity=".6"/>
+<ellipse cx="50" cy="46.5" rx="19" ry="21.5" fill="${sk}"/>
+${a.beard?`<path d="M31.5 49C32 64 40 70.5 50 70.5S68 64 68.5 49C66 57 59.5 61 50 61S34 57 31.5 49Z" fill="${hc}"/>`:''}${curls}${H.f?`<path d="${H.f}" fill="${hc}"/>`:''}
+<path d="M38.5 47.5q4-4.6 8 0M53.5 47.5q4-4.6 8 0" fill="none" stroke="#2b1d1a" stroke-width="2.1" stroke-linecap="round"/>
+<circle cx="37" cy="54.5" r="4.3" fill="#ef8b86" opacity=".5"/><circle cx="63" cy="54.5" r="4.3" fill="#ef8b86" opacity=".5"/>
+<path d="M43.5 56.5Q50 65 56.5 56.5Z" fill="#7a2323"/><path d="M46.3 60Q50 63.4 53.7 60Q50 58.3 46.3 60Z" fill="#e56f68"/>
+${a.glasses?`<g fill="rgba(255,255,255,.18)" stroke="#23252c" stroke-width="1.8"><rect x="36" y="40.5" width="12.5" height="10" rx="4"/><rect x="51.5" y="40.5" width="12.5" height="10" rx="4"/></g><path d="M48.5 44.5h3" stroke="#23252c" stroke-width="1.8"/>`:''}</svg>`;
+}
+const avH=(w,cls)=>`<span class="av ill${cls?' '+cls:''}">${avSvg(w&&w.av)}</span>`;
+const BELL_SVG='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const openReqs=()=>S.db.requests.filter(r=>isOpen(r.status)&&W(r.workerId)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+const ago=iso=>{const m=Math.max(1,Math.round((Date.now()-new Date(iso).getTime())/6e4));return m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
+const canSeeInbox=()=>isAdmin()||!!(me()&&me().isAdmin);
+
+/* ---------- arrastrar trabajadores entre áreas (panel del administrador) ---------- */
+const GRIP='<svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg>';
+let drag=null;
+function dzAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('.dz')}
+function dragMove(e){
+  if(!drag)return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    drag.on=true;document.body.classList.add('dragging');drag.row.classList.add('ghosted');
+    const g=document.createElement('div');g.className='dragghost';g.innerHTML=avH(drag.w,'sm')+esc(drag.w.name);document.body.appendChild(g);drag.g=g;
+  }
+  e.preventDefault();
+  drag.g.style.left=(e.clientX+12)+'px';drag.g.style.top=(e.clientY-20)+'px';
+  const z=dzAt(e.clientX,e.clientY);
+  document.querySelectorAll('.dz.over').forEach(x=>x!==z&&x.classList.remove('over'));
+  if(z&&z.dataset.area!==drag.w.area)z.classList.add('over');
+  drag.vy=e.clientY<70?-12:e.clientY>innerHeight-70?12:0;
+}
+function dragEnd(e,cancel){
+  const d=drag;drag=null;document.removeEventListener('pointermove',dragMove);
+  if(!d||!d.on)return;
+  document.body.classList.remove('dragging');d.g.remove();d.row.classList.remove('ghosted');
+  const z=!cancel&&dzAt(e.clientX,e.clientY);
+  document.querySelectorAll('.dz.over').forEach(x=>x.classList.remove('over'));
+  if(z&&z.dataset.area!==d.w.area)moveWorker(d.w,z.dataset.area);
+}
+function dragScroll(){if(!drag)return;if(drag.on&&drag.vy)scrollBy(0,drag.vy);requestAnimationFrame(dragScroll)}
+document.addEventListener('pointerdown',e=>{
+  const row=e.target.closest('#admWorkers .wrow');if(!row||!isAdmin()||e.target.closest('button,input,select')||e.button>0)return;
+  if(e.pointerType==='touch'&&!e.target.closest('.grip'))return;   // en celular se arrastra desde los puntitos
+  const w=W(row.dataset.id);if(!w)return;
+  e.preventDefault();
+  drag={row,w,x:e.clientX,y:e.clientY,on:false,vy:0};
+  document.addEventListener('pointermove',dragMove,{passive:false});
+  document.addEventListener('pointerup',ev=>dragEnd(ev),{once:true});
+  document.addEventListener('pointercancel',ev=>dragEnd(ev,true),{once:true});
+  requestAnimationFrame(dragScroll);
+});
+async function moveWorker(w,to,undo){
+  const from=w.area;
+  const j=await adminAct({action:'saveWorker',worker:{id:w.id,area:to}});
+  if(!j.ok)return;
+  S.flash=w.id;S.editFor=undefined;renderAdmin();
+  if(undo)return;
+  const n=S.db.requests.filter(r=>r.workerId===w.id&&isOpen(r.status)).length;
+  toast('ok',`${w.name} pasó a ${to}.${n?` Revisa sus ${n} solicitud(es) por aprobar: ahora se comparan con su nueva área.`:''}`,{label:'Deshacer',fn:()=>moveWorker(W(w.id),from,true)});
+}
+
+/* ---------- buzón simulado del modo de prueba ---------- */
+let OUT=[];try{OUT=JSON.parse(localStorage.getItem('fen-demo-correos'))||[]}catch(e){}
+function demoMails(ms){
+  if(!ms||!ms.length)return;
+  OUT=ms.map(m=>Object.assign({at:new Date().toISOString()},m)).concat(OUT).slice(0,30);
+  try{localStorage.setItem('fen-demo-correos',JSON.stringify(OUT))}catch(e){}
+  renderOut();
+  const m=ms[0];toast('info',`✉️ Correo enviado a ${m.to.join(', ')}${ms.length>1?` (+${ms.length-1} más)`:''}. Míralo en «Correos enviados».`);
+}
+function renderOut(){
+  if(!$('outN'))return;
+  $('outN').textContent=OUT.length||'';
+  $('outList').innerHTML=OUT.length?OUT.map(m=>`<div class="omail"><div class="omh"><b>Para:</b> ${esc(m.to.join(', '))}${m.cc&&m.cc.length?`<br><b>CC:</b> ${esc(m.cc.join(', '))}`:''}<br><b>Asunto:</b> ${esc(m.subject)}<br><span style="color:var(--muted)">${esc(ftime(m.at))}</span></div>${m.html}</div>`).join('')
+    :'<div class="sub" style="margin-top:14px">Todavía no se envía ningún correo. Pide vacaciones como trabajador, o aprueba o rechaza como administrador.</div>';
+}
+
 /* ---------- render ---------- */
 function renderHeader(){
   const m=me();
-  $('who').textContent=m?`${m.emoji} ${m.name}`:'Administrador general';
+  $('who').innerHTML=m?`${avH(m,'xs')} ${esc(m.name)}`:'Administrador general';
   const b=$('adminBtn');
   b.hidden=!(S.db.me&&S.db.me.canAdmin)||(!m&&isAdmin());
   b.classList.toggle('on',isAdmin());b.setAttribute('aria-pressed',isAdmin());
+  const n=S.db.requests.filter(r=>isOpen(r.status)).length,bell=$('bell');
+  bell.hidden=!canSeeInbox();$('bellN').textContent=canSeeInbox()&&n?n:'';
+  if(!document.title.startsWith('🔔'))document.title=(canSeeInbox()&&n?`(${n}) `:'')+TITLE;
+}
+function goInbox(){
+  if(!isAdmin()){toggleAdmin();return}
+  const el=$('admInbox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function renderCal(){
   const m=me(),a=active(),{own,others}=maps();
@@ -698,7 +914,7 @@ function renderCal(){
   if(!m)hint='Sesión de administrador general: el calendario muestra las vacaciones de todos.';
   else if(!isMine())hint=notMyTurnMsg();
   else if(S.pick)hint=`Inicio <strong>${fd(S.pick)}</strong>. Ahora marca el día final, o el mismo día si es un día suelto.`;
-  else if(!S.sels.length)hint=`<strong>${esc(m.emoji)} ${esc(m.name)}</strong>: es tu turno, haz clic en el día de inicio.`;
+  else if(!S.sels.length)hint=`<strong>${esc(m.name)}</strong>: es tu turno, haz clic en el día de inicio.`;
   else hint=`<span class="row" style="flex-wrap:wrap;gap:6px 8px"><span>${S.sels.map(x=>`<strong>${frange(x.start,x.end)}</strong> (${x.n})`).join(' + ')} · total ${dh(selN())}. Puedes marcar otro periodo o guardar; al guardar se enviará al administrador y ya no podrás cambiarla.</span>${S.sels.some(x=>x.conflict)?'<span class="pill p-revision">En revisión</span>':''}</span>`;
   const btn=isMine()?`<button class="btn primary" id="saveBtn" data-act="save" ${S.busy?'disabled':''}>Guardar solicitud</button>`
     :isAdmin()&&a?`<button class="btn primary" id="saveBtn" data-act="save">Pasar turno de ${esc(a.name.split(' ')[0])}</button>`
@@ -723,7 +939,7 @@ function renderSaldo(){
   const pct=v=>t>0?Math.min(100,v/t*100):0;
   $('saldo').innerHTML=`
     <h2>Mis Vacaciones</h2>
-    <div class="sub">${m?`${esc(m.emoji)} ${esc(m.name)}`:'Sesión de administrador general'}</div>
+    <div class="sub">${m?`${esc(m.name)}`:'Sesión de administrador general'}</div>
     <div class="big"><b>${m?t:'—'}</b><span>Vacaciones totales</span></div>
     <div class="big red"><b>${m?u:'—'}</b><span>Solicitados${pend?` (+${pend} en selección)`:''}</span></div>
     <div class="big blue"><b>${m?t-u-pend:'—'}</b><span>Disponibles</span></div>
@@ -752,14 +968,14 @@ function renderGest(){
     else if(q)box=`<div class="lockline"><span>⏳ Estás en la fila (posición ${q})${a?`. Ahora elige ${esc(a.name)}`:''}.<br>Deja esta página abierta: sonará un aviso. Si bloqueas el celular, al llegar tu turno tienes 10 minutos para volver.</span></div>
       <button class="btn ghost" data-act="leave">Salir de la fila</button>`;
     else if(!a)box='<button class="btn primary" data-act="enter">Elegir mis días</button>';
-    else box=`<div class="lockline"><span>Ahora elige <b>${esc(a.emoji)} ${esc(a.name)}</b>.</span></div>
+    else box=`<div class="lockline"><span>Ahora elige <b>${esc(a.name)}</b>.</span></div>
       <button class="btn primary" data-act="enter">Entrar a la fila</button>`;
-    status=`<div class="prof">
-        <div class="row">
-          <span class="av" style="background:${esc(m.color)}">${esc(m.emoji)}</span>
-          <div style="min-width:0"><div class="pname">${esc(m.name)}</div><div class="sub" style="margin-top:0">${esc(m.area)} · ${avail(m)} días disponibles</div></div>
+    status=`<div class="prof tall">
+        <div class="avtall">${avSvg(m.av,'tall')}</div>
+        <div class="pside">
+          <div><div class="pname">${esc(m.name)}</div><div class="sub" style="margin-top:2px">${esc(m.area)} · ${avail(m)} días disponibles</div></div>
+          <div class="turnbox">${box}</div>
         </div>
-        <div class="turnbox">${box}</div>
       </div>`;
   }
   $('gest').innerHTML=`
@@ -767,14 +983,14 @@ function renderGest(){
     <div style="margin-top:14px">${status}</div>
     ${S.db.queue.length?`
       <div class="queue"><h3 style="margin:0">Fila de espera</h3>
-        <div class="chips">${S.db.queue.map((id,i)=>{const w=W(id);return w?`<span class="chip"><em>${i+1}</em>${esc(w.emoji)} ${esc(w.name)}${isAdmin()?`<button data-act="dropq" data-id="${id}" aria-label="Quitar de la fila">×</button>`:'<span style="width:6px"></span>'}</span>`:''}).join('')}</div>
+        <div class="chips">${S.db.queue.map((id,i)=>{const w=W(id);return w?`<span class="chip"><em>${i+1}</em>${avH(w,'xs')} ${esc(w.name)}${isAdmin()?`<button data-act="dropq" data-id="${id}" aria-label="Quitar de la fila">×</button>`:'<span style="width:6px"></span>'}</span>`:''}).join('')}</div>
       </div>`:''}`;
 }
 function renderFuera(){
   const away=S.db.requests.filter(r=>r.status!=='rechazada'&&r.end>=TODAY&&W(r.workerId)).sort(byStart).slice(0,7);
   $('fuera').innerHTML=`<h3>Fuera de la oficina</h3>`+(away.length?away.map(r=>{
     const w=W(r.workerId),now=r.start<=TODAY;
-    return `<div class="who"><span class="av sm" style="background:${esc(w.color)}">${esc(w.emoji)}</span>
+    return `<div class="who">${avH(w,'sm')}
       <div style="min-width:0;flex:1"><div class="t">${esc(w.name)}</div>
       <div class="s">${now?`Hasta el ${fd(r.end)}`:frange(r.start,r.end)}${isOpen(r.status)?' · por aprobar':''}</div></div></div>`;
   }).join(''):'<div class="sub">Nadie tiene vacaciones próximas.</div>');
@@ -796,6 +1012,7 @@ function renderAdmin(){
       <div class="stat blue"><b>${S.db.workers.length-nDone}</b><span>Faltan por solicitar</span></div>
       <div class="stat warn"><b>${nRev}</b><span>Por aprobar</span></div>
     </div>
+    ${inboxHTML()}
     <h3>Avance por área</h3>
     <div class="areas" style="margin-bottom:22px">${AREAS.map(ar=>{
       const ws=S.db.workers.filter(w=>w.area===ar).sort((a,b)=>a.name.localeCompare(b.name,'es'));
@@ -806,36 +1023,79 @@ function renderAdmin(){
         <div class="bar" style="margin:10px 0 12px"><i style="width:${pct}%;background:var(--red)"></i><i style="flex:1;background:var(--blue)"></i></div>
         ${miss.length
           ?`<div class="sub" style="margin:0">Faltan por solicitar (${miss.length}):</div>
-            <div class="chips">${miss.map(w=>`<span class="chip" style="padding-right:10px">${esc(w.emoji)} ${esc(w.name)}</span>`).join('')}</div>`
+            <div class="chips">${miss.map(w=>`<span class="chip" style="padding-right:10px">${avH(w,'xs')} ${esc(w.name)}</span>`).join('')}</div>`
           :'<div class="sub" style="margin:0;color:#6ee7a0">✅ Todos ya solicitaron sus vacaciones.</div>'}
       </div>`}).join('')}</div>
     <h3>Solicitudes por área</h3>
-    <div class="areas">${AREAS.map(ar=>{
-      const ws=S.db.workers.filter(w=>w.area===ar);
-      const reqs=S.db.requests.filter(r=>ws.some(w=>w.id===r.workerId)).sort(byStart);
-      return `<div class="area"><h3 style="margin-bottom:4px">${ar}</h3>
-        <div class="sub" style="margin-bottom:10px">${reqs.length===1?'1 solicitud':reqs.length?reqs.length+' solicitudes':''}</div>
-        ${reqs.length?reqs.map(r=>{const w=W(r.workerId);return `
-          <div class="req ${r.status}">
-            <span class="av sm" style="background:${esc(w.color)}">${esc(w.emoji)}</span>
-            <div class="info"><div class="t">${esc(w.name)}</div><div class="s">${frange(r.start,r.end)} · ${dd(r.days)}${r.status==='revision'?' · <span style="color:#ffc565">fecha ya tomada en su área</span>':''}</div></div>
-            ${isOpen(r.status)
-              ?`<div class="acts"><button class="ok" data-act="decide" data-id="${r.id}" data-ok="1">Aprobar</button><button class="no" data-act="decide" data-id="${r.id}" data-ok="0">Rechazar</button></div>`
-              :`<span class="pill p-${r.status}">${STATUS[r.status]}</span>${r.status==='aprobada'?`<button class="small danger" data-act="cancelReq" data-id="${r.id}" title="Anular">×</button>`:''}`}
-          </div>`}).join(''):'<div class="sub">Sin solicitudes.</div>'}
-      </div>`}).join('')}</div>`;
+    <div class="areas">${AREAS.map(areaReqsHTML).join('')}</div>`;
   $('admWorkers').innerHTML=AREAS.map(ar=>{
     const ws=S.db.workers.filter(w=>w.area===ar).sort((a,b)=>a.name.localeCompare(b.name,'es'));
-    return `<div class="area"><h3 style="margin-bottom:6px">${ar}</h3>${ws.map(w=>`
-      <div class="wrow${S.editing===w.id?' on':''}">
-        <span class="av sm" style="background:${esc(w.color)}">${esc(w.emoji)}</span>
+    return `<div class="area dz" data-area="${esc(ar)}" data-drop="Soltar en ${esc(ar)}"><div class="row between"><h3 style="margin-bottom:6px">${esc(ar)}</h3><span class="sub" style="margin:0">${ws.length} ${ws.length===1?'persona':'personas'}</span></div>${ws.map(w=>`
+      <div class="wrow${S.editing===w.id?' on':''}${S.flash===w.id?' flash':''}" data-id="${w.id}">
+        <span class="grip" title="Arrastra para mover a otra área">${GRIP}</span>${avH(w,'sm')}
         <div class="info"><div class="t">${esc(w.name)}${w.isAdmin?' <span class="pill p-turno" style="margin-left:4px">Admin</span>':''}</div><div class="s">PIN <b style="color:#fff;letter-spacing:.1em">${esc(S.pins[w.id]||'····')}</b> · ${w.total} días · ${avail(w)} disp.</div></div>
         <button class="small" data-act="editWorker" data-id="${w.id}">${S.editing===w.id?'Cerrar':'Editar'}</button>
-      </div>`).join('')||'<div class="sub">Sin trabajadores.</div>'}</div>`;
+      </div>`).join('')||'<div class="sub">Suelta aquí a un trabajador.</div>'}</div>`;
   }).join('');
+  S.flash=null;
+  renderMailCfg();
   $('admLog').innerHTML=S.log.length?S.log.map(l=>`<div class="logrow${/fallido/i.test(l.what)?' fail':''}"><time>${esc(ftime(l.at))}</time><b>${esc(l.who)}</b><span>${esc(l.what)}</span></div>`).join('')
     :'<div class="logrow"><span class="sub" style="margin:0">Sin movimientos todavía.</span></div>';
   renderEdit();
+}
+function inboxHTML(){
+  const open=openReqs();
+  return `<div class="inbox${open.length?' hot':''}" id="admInbox">
+    <div class="row between"><h3 style="margin:0">🔔 Bandeja por aprobar ${open.length?`<span class="pill p-revision" style="margin-left:6px">${open.length}</span>`:''}</h3><span class="sub" style="margin:0">Lo más reciente arriba</span></div>
+    ${open.length?open.map(r=>{const w=W(r.workerId);return `<div class="irow">${avH(w,'sm')}
+      <div class="info"><div class="t">${esc(w.name)}</div><div class="s">${esc(w.area)} · ${frange(r.start,r.end)} · ${dd(r.days)}${r.status==='revision'?' · <span style="color:#ffc565">fecha ya tomada en su área</span>':''}</div></div>
+      <span class="ago">${r.createdAt?ago(r.createdAt):''}</span>
+      <div class="acts"><button class="ok" data-act="decide" data-id="${r.id}" data-ok="1">Aprobar</button><button class="no" data-act="decide" data-id="${r.id}" data-ok="0">Rechazar</button></div></div>`}).join('')
+    :'<div class="allok">✅ Estás al día: no hay solicitudes por aprobar.</div>'}</div>`;
+}
+function areaReqsHTML(ar){
+  const rs=S.db.requests.filter(r=>{const w=W(r.workerId);return w&&w.area===ar});
+  const rank={revision:0,pendiente:1,aprobada:2,rechazada:3};
+  const act=rs.filter(r=>r.status!=='rechazada').sort((a,b)=>rank[a.status]-rank[b.status]||byStart(a,b));
+  const rech=rs.filter(r=>r.status==='rechazada').sort((a,b)=>String(b.decidedAt||'').localeCompare(String(a.decidedAt||'')));
+  const nOpen=act.filter(r=>isOpen(r.status)).length,open=!!S.open[ar],cap=S.more[ar]?rech.length:4;
+  return `<div class="area"><h3 style="margin-bottom:4px">${esc(ar)}</h3>
+    <div class="sub" style="margin-bottom:10px">${act.length} activa${act.length===1?'':'s'}${nOpen?` · <span style="color:#ffc565">${nOpen} por aprobar</span>`:''}</div>
+    ${act.map(r=>{const w=W(r.workerId);return `<div class="req ${r.status}">${avH(w,'sm')}
+      <div class="info"><div class="t">${esc(w.name)}</div><div class="s">${frange(r.start,r.end)} · ${dd(r.days)}${r.status==='revision'?' · <span style="color:#ffc565">fecha ya tomada en su área</span>':''}</div></div>
+      ${isOpen(r.status)?`<div class="acts"><button class="ok" data-act="decide" data-id="${r.id}" data-ok="1">Aprobar</button><button class="no" data-act="decide" data-id="${r.id}" data-ok="0">Rechazar</button></div>`
+        :`<span class="pill p-${r.status}">${STATUS[r.status]}</span><button class="small danger" data-act="cancelReq" data-id="${r.id}" title="Anular">×</button>`}</div>`}).join('')||'<div class="sub">Sin solicitudes activas.</div>'}
+    ${rech.length?`<div class="fold"><button class="foldbtn" data-act="fold" data-id="${esc(ar)}" aria-expanded="${open}"><span>Rechazadas (${rech.length})</span><span class="car">›</span></button>
+      ${open?rech.slice(0,cap).map(r=>{const w=W(r.workerId);return `<div class="mini">${avH(w,'xs')}<b>${esc(w.name)}</b><span class="d">${frange(r.start,r.end)}</span></div>`}).join('')
+        +(rech.length>4?`<button class="morebtn" data-act="more" data-id="${esc(ar)}">${S.more[ar]?'Ver menos':`Ver las ${rech.length}`}</button>`:''):''}</div>`:''}
+  </div>`;
+}
+function renderMailCfg(){
+  const c=S.cfg||{mail:'instant',list:[],listOnDecision:false};
+  const adm=S.db.workers.filter(w=>w.isAdmin);
+  const noMail=S.db.workers.filter(w=>!S.emails[w.id]).length;
+  $('admMail').innerHTML=`<div class="mcfg">
+    <div class="area"><h3 style="margin-bottom:2px">Nueva solicitud → administradores</h3><div class="sub" style="margin:0">¿Cuándo les llega el correo?</div>
+      <div class="seg2">${[['instant','Al instante'],['daily','Resumen cada mañana'],['off','Apagado']].map(([k,l])=>`<button data-act="cfgMail" data-id="${k}" aria-pressed="${c.mail===k}">${l}</button>`).join('')}</div>
+      ${adm.map(w=>`<div class="mailrow">${avH(w,'xs')}<b>${esc(w.name)}</b><span class="em${S.emails[w.id]?'':' no'}">${S.emails[w.id]?esc(S.emails[w.id]):'falta su correo'}</span></div>`).join('')}
+    </div>
+    <div class="area"><h3 style="margin-bottom:2px">Aprobada o rechazada → trabajador</h3><div class="sub" style="margin:0">Le llega a su correo, con copia a los administradores.${noMail?` <span style="color:#ffc565">${noMail} sin correo registrado</span> (se agrega en «Editar»).`:''}</div>
+      <label class="chkline"><input type="checkbox" data-cfg="listOnDecision" ${c.listOnDecision?'checked':''}> También con copia a la lista de correos de la empresa</label>
+      <label class="f" style="margin-top:10px">Lista de la empresa<input data-cfg="list" placeholder="todos@empresa.cl" value="${esc((c.list||[]).join(', '))}"></label>
+    </div></div>`;
+}
+function avEditHTML(w){
+  const a=w.av||{},sw=(k,arr)=>`<div class="sws">${arr.map(c=>`<button class="swb" style="background:${c}" data-act="av" data-id="${k}" data-v="${c}" aria-pressed="${(a[k]||'').toLowerCase()===c}" aria-label="${c}"></button>`).join('')}</div>`;
+  return `<div class="avedit"><div><div class="avbig">${avSvg(a,true)}</div><button class="small" data-act="avRand" style="width:110px;margin-top:8px">🎲 Aleatorio</button></div>
+    <div><div class="grp"><span>Peinado</span><div class="hairs">${C.AV.hair.map(h=>`<button data-act="av" data-id="hair" data-v="${h}" aria-pressed="${a.hair===h}" title="${HNAME[h]}" aria-label="${HNAME[h]}">${avSvg(Object.assign({},a,{hair:h,glasses:false,beard:false}),true)}</button>`).join('')}</div></div>
+    <div class="grp"><span>Pelo</span>${sw('hc',C.AV.hc)}</div><div class="grp"><span>Piel</span>${sw('skin',C.AV.skin)}</div>
+    <div class="grp"><span>Polera</span>${sw('shirt',C.AV.shirt)}</div><div class="grp"><span>Fondo</span>${sw('bg',C.AV.bg)}</div>
+    <div class="grp"><span>Accesorios</span><div class="tgs"><button data-act="avT" data-id="glasses" aria-pressed="${!!a.glasses}">Lentes</button><button data-act="avT" data-id="beard" aria-pressed="${!!a.beard}">Barba</button></div></div></div></div>`;
+}
+async function saveAv(w,av){
+  w.av=av;$('avEd').innerHTML=avEditHTML(w);               // vista previa inmediata
+  const j=await adminAct({action:'saveWorker',worker:{id:w.id,av}});
+  if(j.ok){const n=W(w.id);if(n&&$('avEd'))$('avEd').innerHTML=avEditHTML(n)}
 }
 function renderEdit(){
   const w=S.editing&&W(S.editing);
@@ -844,11 +1104,12 @@ function renderEdit(){
   S.editFor=w.id;
   $('admEdit').innerHTML=`
     <div class="edit">
-      <div class="row"><span class="av" id="eAv" style="background:${esc(w.color)}">${esc(w.emoji)}</span><div><div class="pname" id="eName">${esc(w.name)}</div><div class="sub" style="margin-top:0">Los cambios se guardan al salir de cada campo</div></div></div>
+      <div class="row"><div><div class="pname" id="eName">${esc(w.name)}</div><div class="sub" style="margin-top:0">Los cambios se guardan al salir de cada campo</div></div></div>
+      <div id="avEd"></div>
       <div class="grid2">
         <label class="f" style="grid-column:span 2">Nombre<input data-wf="name" value="${esc(w.name)}"></label>
-        <label class="f">Emoji<input data-wf="emoji" maxlength="8" value="${esc(w.emoji)}"></label>
-        <label class="f">Color<input data-wf="color" type="color" value="${esc(w.color)}"></label>
+        <label class="f">Correo (avisos)<input data-wf="email" type="email" inputmode="email" autocomplete="off" placeholder="nombre@empresa.cl" value="${esc(S.emails[w.id]||'')}"></label>
+        <label class="f">Color en el calendario<input data-wf="color" type="color" value="${esc(w.color)}"></label>
         <label class="f" style="grid-column:span 2">Área<select data-wf="area">${AREAS.map(a=>`<option ${a===w.area?'selected':''}>${a}</option>`).join('')}</select></label>
         <label class="f">Días hábiles<input data-wf="total" type="number" min="0" max="60" inputmode="numeric" value="${w.total}"></label>
         <label class="f">PIN trabajador<input data-wf="pin" inputmode="numeric" maxlength="6" value="${esc(S.pins[w.id]||'')}"></label>
@@ -863,9 +1124,10 @@ function renderEdit(){
         <button class="small" data-act="editWorker" data-id="${w.id}">Listo</button>
       </div>
     </div>`;
+  $('avEd').innerHTML=avEditHTML(w);
 }
 function renderToasts(){
-  $('toasts').innerHTML=S.toasts.map(t=>`<div class="toast ${t.kind}">${esc(t.text)}</div>`).join('');
+  $('toasts').innerHTML=S.toasts.map(t=>`<div class="toast ${t.kind}">${esc(t.text)}${t.action?` <button class="small" data-tact="${t.id}" style="margin-left:8px">${esc(t.action.label)}</button>`:''}</div>`).join('');
 }
 /* ---------- recordatorio de copia de seguridad (solo administradores) ---------- */
 function bkText(b){
@@ -913,6 +1175,7 @@ async function saveWorkerField(t){
   if(f==='pin'&&!validPin(v)){toast('err','El PIN debe tener entre 4 y 6 números.');t.value=S.pins[w.id]||'';return}
   if(f==='total')v=t.value=Math.max(0,Math.min(60,parseInt(v,10)||0));
   if(f==='name'&&!String(v).trim()){t.value=w.name;return}
+  if(f==='email'&&(S.emails[w.id]||'')===String(v).trim().toLowerCase())return;
   const j=await adminAct({action:'saveWorker',worker:{id:w.id,[f]:v}});
   if(!j.ok){S.editFor=undefined;renderEdit();return}
   if(f==='pin')toast('ok',`PIN de ${w.name} actualizado.`);
@@ -927,6 +1190,10 @@ async function deleteWorker(){
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
   const b0=e.target.closest('[data-act]');
+  const ta=e.target.closest('[data-tact]');
+  if(ta){const t=S.toasts.find(x=>x.id===ta.dataset.tact);S.toasts=S.toasts.filter(x=>x!==t);renderToasts();if(t&&t.action)t.action.fn();return}
+  if(e.target.closest('[data-act="outOpen"]')){$('outbox').classList.add('open');renderOut();return}
+  if(e.target.closest('[data-act="outClose"]')){$('outbox').classList.remove('open');return}
   if(b0&&b0.dataset.act==='lmode'){setLoginMode(!S.master);return}
   if(b0&&b0.dataset.act==='resume'){wake();return}
   if(b0&&b0.dataset.act==='nclose'){$('notice').hidden=true;document.title=TITLE;return}
@@ -937,6 +1204,18 @@ document.addEventListener('click',async e=>{
   const b=b0;if(!b||b.disabled)return;
   const id=b.dataset.id;
   switch(b.dataset.act){
+    case 'bell':goInbox();break;
+    case 'fold':S.open[id]=!S.open[id];renderAdmin();break;
+    case 'more':S.more[id]=!S.more[id];renderAdmin();break;
+    case 'cfgMail':if(isAdmin())adminAct({action:'saveCfg',cfg:{mail:id}});break;
+    case 'av':case 'avT':case 'avRand':{
+      const w=W(S.editing);if(!w||!isAdmin())break;
+      let av=Object.assign({},w.av);
+      if(b.dataset.act==='av')av[id]=b.dataset.v;
+      else if(b.dataset.act==='avT')av[id]=!av[id];
+      else{const pk=a=>a[Math.floor(Math.random()*a.length)],fem=['flequillo','melena','tomate','largo','cola'].includes(av.hair);
+        av={hair:pk(fem?C.AV.hair.slice(4):C.AV.hair.slice(0,4)),hc:pk(C.AV.hc.slice(0,6)),skin:pk(C.AV.skin),shirt:pk(C.AV.shirt),bg:pk(C.AV.bg),glasses:Math.random()<.22,beard:!fem&&Math.random()<.25}}
+      saveAv(w,av);break;}
     case 'prev':S.offset--;renderCal();break;
     case 'next':S.offset++;renderCal();break;
     case 'save':saveRequest();break;
@@ -995,12 +1274,14 @@ document.addEventListener('change',e=>{
     return;
   }
   if(t.dataset.wf)saveWorkerField(t);
+  if(t.dataset.cfg&&isAdmin()){
+    const v=t.type==='checkbox'?t.checked:t.value;
+    adminAct({action:'saveCfg',cfg:{[t.dataset.cfg]:v}}).then(j=>{if(j.ok&&t.dataset.cfg==='list')toast('ok','Lista de la empresa guardada.')});
+  }
 });
 document.addEventListener('input',e=>{   // vista previa inmediata en la ficha; se guarda al salir del campo
   const t=e.target;if(!t.dataset||!t.dataset.wf)return;
   if(t.dataset.wf==='name')$('eName').textContent=t.value;
-  if(t.dataset.wf==='emoji')$('eAv').textContent=t.value;
-  if(t.dataset.wf==='color')$('eAv').style.background=t.value;
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('notice').hidden){$('notice').hidden=true;document.title=TITLE}else if(!$('modal').hidden)closeModal()});
 addEventListener('resize',()=>{const c=colsFor();if(c!==S.cols&&S.db){S.cols=c;renderCal()}});
@@ -1040,6 +1321,7 @@ addEventListener('mousemove',()=>{lastAct=Date.now();if(paused)wake()},{passive:
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
 
 async function boot(){
+  if(DEMO){$('outBtn').hidden=false;renderOut()}
   const j=await call(null);
   if(j.state){startApp(j.state)}
   else toLogin(j.code==='auth'?'':(j.error||'No se pudo conectar con el servidor.'));

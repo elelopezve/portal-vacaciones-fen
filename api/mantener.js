@@ -4,6 +4,8 @@
    2. Si toca hacer copia de seguridad (cambios sin respaldar y 7 días, o 15 cambios o más),
       envía un correo de aviso a los administradores. Mientras siga pendiente, lo repite cada 3 días.
       El correo no incluye datos de nadie: solo cuántos cambios hay y cuándo fue la última copia.
+   3. Si los avisos de "nueva solicitud" están en modo "Resumen cada mañana", envía a los administradores
+      un resumen con las solicitudes por aprobar (una vez al día, solo si hay alguna).
    Variables de entorno (Vercel → Configuración → Variables de entorno):
      RESEND_API_KEY   clave de Resend (resend.com, plan gratuito). Sin ella no se envían correos.
      AVISO_EMAIL      correo(s) que reciben el aviso, separados por coma.
@@ -13,7 +15,7 @@
 const Core=require('../core.js');
 const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY='fen:vacaciones:db',MAILKEY='fen:vacaciones:aviso-copia';
+const KEY='fen:vacaciones:db',MAILKEY='fen:vacaciones:aviso-copia',DIGKEY='fen:vacaciones:aviso-resumen';
 const REPEAT_MS=3*24*60*60*1000;
 
 async function redis(cmd){
@@ -66,7 +68,17 @@ module.exports=async(req,res)=>{
         }else aviso='ya-avisado';
       }
     }
-    res.status(200).json({ok:true,aviso});
+    let resumen='no-toca';
+    if(raw){
+      const dia=Core.today(),d=Core.digestMail(JSON.parse(raw),{AVISO_EMAIL:process.env.AVISO_EMAIL,PORTAL_URL:process.env.PORTAL_URL});
+      if(d&&process.env.RESEND_API_KEY&&await redis(['GET',DIGKEY])!==dia){
+        const r=await fetch('https://api.resend.com/emails',{method:'POST',
+          headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},
+          body:JSON.stringify({from:process.env.AVISO_FROM||'Portal Vacaciones FEN <onboarding@resend.dev>',to:d.to,subject:d.subject,html:d.html})});
+        if(r.ok){await redis(['SET',DIGKEY,dia]);resumen='enviado'}else{console.error('Resumen no enviado: '+r.status);resumen='error'}
+      }
+    }
+    res.status(200).json({ok:true,aviso,resumen});
   }catch(e){
     console.error(e);
     res.status(503).json({ok:false});

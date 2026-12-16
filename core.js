@@ -72,6 +72,111 @@ function randPin(taken){
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
 
+
+/* ---------- avatares ilustrados (todos con pelo) ---------- */
+const AV={
+  hair:['corto','lateral','rapado','rizado','flequillo','melena','tomate','largo','cola'],
+  hc:['#1d2029','#3f2a20','#6b4127','#b5672f','#d8ac55','#a7adb6','#8e2b2b'],
+  skin:['#f8d9c0','#efc4a2','#dca67f','#b98058','#8a5636'],
+  shirt:['#203a5e','#e1261d','#2f6b4f','#5b3f8c','#1f7a8c','#c2571a','#3b3b44','#f2efe8','#b3305f','#6c9be0'],
+  bg:['#eee3cc','#f3c9a8','#d8e4ec','#e8d6ea','#d9ead7','#f5e1a6','#f1d0cf']
+};
+const HAIR_M=['corto','lateral','rapado','rizado'],HAIR_F=['flequillo','melena','tomate','largo','cola'];
+const FEM_NAMES=['nancy','damary','isabel','raquel','carmen','beatriz','ines','pilar','ruth','belen','consuelo','soledad',
+  'mercedes','dolores','luz','abigail','ester','miriam','noemi','yasmin','jocelyn','karen','evelyn','ingrid','maribel','rocio','solange'];
+function hashStr(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function defaultAv(w){              // avatar inicial estable (mismo resultado siempre para la misma persona)
+  let h=hashStr(w.id+'|'+w.name);
+  const pick=a=>{const v=a[h%a.length];h=Math.imul(h^(h>>>13),2246822507)>>>0;return v};
+  const first=norm(w.name).split(' ')[0]||'',fem=(/a$/.test(first)&&first!=='joshua')||FEM_NAMES.includes(first);
+  return {hair:pick(fem?HAIR_F:HAIR_M),hc:pick(AV.hc.slice(0,5)),skin:pick(AV.skin.slice(0,4)),shirt:pick(AV.shirt),
+    bg:pick(AV.bg),glasses:pick([0,0,0,1])===1,beard:!fem&&pick([0,0,0,1])===1};
+}
+const HEX=/^#[0-9a-f]{6}$/i;
+function cleanAv(x,base){            // valida un avatar que llega del navegador o de una copia
+  const b=base||{},o={};
+  x=x&&typeof x==='object'?x:{};
+  o.hair=AV.hair.includes(x.hair)?x.hair:AV.hair.includes(b.hair)?b.hair:'corto';
+  for(const k of ['hc','skin','shirt','bg'])o[k]=HEX.test(x[k]||'')?x[k]:HEX.test(b[k]||'')?b[k]:AV[k][0];
+  o.glasses=x.glasses!=null?!!x.glasses:!!b.glasses;o.beard=x.beard!=null?!!x.beard:!!b.beard;
+  return o;
+}
+const EMAIL=/^[^\s@<>"',;]{1,64}@[^\s@<>"',;]{1,120}\.[a-z]{2,}$/i;
+const cleanEmail=s=>{s=String(s||'').trim().toLowerCase().slice(0,190);return EMAIL.test(s)?s:''};
+const cleanList=s=>String(s||'').split(/[,;\s]+/).map(cleanEmail).filter(Boolean).slice(0,10);
+
+/* ---------- correos de aviso ----------
+   El núcleo solo arma los correos (r.mails); quien los envía es api/vacaciones.js (Resend).
+   Nueva solicitud → administradores · Aprobada / Rechazada → trabajador, con copia a los administradores
+   (y a la lista de la empresa si está activada). Nunca incluyen PIN. */
+const MESL_=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const longDate=s=>{const d=parse(s);return `${d.getDate()} de ${MESL_[d.getMonth()]} de ${d.getFullYear()}`};
+const periodo=(a,b)=>a===b?longDate(a):`${longDate(a).replace(/ de \d{4}$/,a.slice(0,4)===b.slice(0,4)?'':' de '+a.slice(0,4))} al ${longDate(b)}`;
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mailHtml(tipo,d,url){
+  const first=String(d.name).split(' ')[0];
+  const T={
+    nueva:{color:'#f5a524',tag:'Por aprobar',title:`${d.name} pidió vacaciones`,intro:'Hay una solicitud nueva esperando tu respuesta.',cta:'Revisar en el portal'},
+    aprobada:{color:'#22c55e',tag:'Aprobada',title:'Tus vacaciones fueron aprobadas',intro:`Hola ${first}, ${d.by} aprobó tu solicitud. ¡Que las disfrutes!`,cta:'Ver mis vacaciones'},
+    rechazada:{color:'#8a96aa',tag:'Rechazada',title:'Tu solicitud no fue aprobada',intro:`Hola ${first}, ${d.by} rechazó tu solicitud. Los días volvieron a tu saldo y puedes elegir otras fechas.`,cta:'Elegir otras fechas'}
+  }[tipo];
+  const fila=(k,v)=>`<tr><td style="padding:9px 0;border-bottom:1px solid #ececec;color:#6b6d74;font-size:14px;width:42%">${k}</td><td style="padding:9px 0;border-bottom:1px solid #ececec;color:#111;font-size:14px;font-weight:bold">${v}</td></tr>`;
+  const filas=(tipo==='nueva'?fila('Trabajador',escH(d.name))+fila('Área',escH(d.area)):'')+fila('Periodo',escH(d.periodo))+
+    fila('Días hábiles',d.days===1?'1 día':d.days+' días')+fila(tipo==='rechazada'?'Saldo disponible':'Saldo después',d.saldo+' días');
+  const alerta=tipo==='nueva'&&d.clash?`<tr><td style="padding:0 28px 6px"><div style="background:#fff4dd;border:1px solid #f3d08b;color:#7a4b00;border-radius:8px;padding:10px 12px;font-size:13px">⚠ Esas fechas ya las tiene alguien de su área: se revisa antes de aprobar.</div></td></tr>`:'';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f1ee;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+<tr><td style="background:#0b0b0d;padding:18px 28px;border-bottom:4px solid #e1261d"><span style="color:#ffffff;font-size:20px;font-weight:bold;letter-spacing:1px">FEN</span><span style="color:#bdbdbd;font-size:14px;padding-left:10px">Portal de Vacaciones</span></td></tr>
+<tr><td style="padding:26px 28px 8px"><span style="display:inline-block;background:${T.color};color:#ffffff;font-size:12px;font-weight:bold;border-radius:99px;padding:4px 11px">${T.tag}</span>
+<div style="margin:14px 0 6px;font-size:21px;line-height:1.25;font-weight:bold;color:#111">${escH(T.title)}</div>
+<div style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#333">${escH(T.intro)}</div></td></tr>${alerta}
+<tr><td style="padding:4px 28px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${filas}</table></td></tr>
+<tr><td style="padding:4px 28px 26px"><a href="${escH(url)}" style="display:inline-block;background:#e1261d;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;border-radius:9px;padding:12px 20px">${T.cta}</a>
+<div style="margin:14px 0 0;font-size:12px;color:#8a8b91;line-height:1.5">${tipo==='nueva'?'Para aprobar o rechazar entra al portal con tu PIN. Por seguridad, este correo no trae botones de aprobación.':'Si tienes dudas, conversa con el administrador de vacaciones.'}</div></td></tr>
+<tr><td style="background:#fafaf8;padding:14px 28px;font-size:11px;color:#9a9ba1">Aviso automático del Portal de Vacaciones FEN · FEN Soluciones Eléctricas Industriales</td></tr>
+</table></td></tr></table>`;
+}
+function digestMail(db,env){         // resumen de la mañana (lo envía api/mantener.js si está en modo "daily")
+  db=fix(db);
+  if(db.cfg.mail!=='daily')return null;
+  const open=db.requests.filter(r=>isOpen(r.status)).sort(byStart),to=adminMails(db,env);
+  if(!open.length||!to.length)return null;
+  const url=(env&&env.PORTAL_URL)||'https://vacaciones-fen.vercel.app';
+  const rows=open.map(r=>{const w=W(db,r.workerId);return w?`<tr><td style="padding:9px 0;border-bottom:1px solid #ececec;font-size:14px;color:#111;font-weight:bold">${escH(w.name)}<div style="font-weight:normal;color:#6b6d74;font-size:12px">${escH(w.area)}${r.status==='revision'?' · fecha ya tomada en su área':''}</div></td><td style="padding:9px 0;border-bottom:1px solid #ececec;font-size:13px;color:#333;text-align:right">${escH(periodo(r.start,r.end))}<br>${r.days===1?'1 día':r.days+' días'}</td></tr>`:''}).join('');
+  const n=open.length;
+  return {to,subject:`🔔 ${n} solicitud${n===1?'':'es'} de vacaciones por aprobar`,
+    html:`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f1ee;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+<tr><td style="background:#0b0b0d;padding:18px 28px;border-bottom:4px solid #e1261d"><span style="color:#ffffff;font-size:20px;font-weight:bold;letter-spacing:1px">FEN</span><span style="color:#bdbdbd;font-size:14px;padding-left:10px">Portal de Vacaciones</span></td></tr>
+<tr><td style="padding:26px 28px 8px"><span style="display:inline-block;background:#f5a524;color:#ffffff;font-size:12px;font-weight:bold;border-radius:99px;padding:4px 11px">Resumen de hoy</span>
+<div style="margin:14px 0 6px;font-size:21px;font-weight:bold;color:#111">${n} solicitud${n===1?'':'es'} por aprobar</div></td></tr>
+<tr><td style="padding:4px 28px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
+<tr><td style="padding:4px 28px 26px"><a href="${escH(url)}" style="display:inline-block;background:#e1261d;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;border-radius:9px;padding:12px 20px">Revisar en el portal</a></td></tr>
+<tr><td style="background:#fafaf8;padding:14px 28px;font-size:11px;color:#9a9ba1">Aviso automático del Portal de Vacaciones FEN · FEN Soluciones Eléctricas Industriales</td></tr></table></td></tr></table>`};
+}
+function adminMails(db,env){
+  const a=db.workers.filter(w=>w.isAdmin&&w.email).map(w=>w.email).concat(cleanList(env&&env.AVISO_EMAIL));
+  return [...new Set(a)];
+}
+function buildMails(db,env,tipo,reqs,by){
+  const url=(env&&env.PORTAL_URL)||'https://vacaciones-fen.vercel.app',adm=adminMails(db,env),out=[];
+  for(const r of reqs){
+    const w=W(db,r.workerId);if(!w)continue;
+    const d={name:w.name,area:w.area,periodo:periodo(r.start,r.end),days:r.days,saldo:w.total-used(db,w.id),clash:r.status==='revision',by};
+    if(tipo==='nueva'){
+      if(db.cfg.mail!=='instant'||!adm.length)continue;
+      out.push({tipo,to:adm,cc:[],subject:`🔔 Nueva solicitud: ${w.name} · ${d.days===1?'1 día':d.days+' días'}`,html:mailHtml(tipo,d,url),worker:w.name});
+    }else{
+      const cc=adm.concat(db.cfg.listOnDecision?db.cfg.list:[]).filter(e=>e!==w.email);
+      const to=w.email?[w.email]:cc.splice(0,cc.length);
+      if(!to.length)continue;
+      out.push({tipo,to,cc:[...new Set(cc)],subject:tipo==='aprobada'?`✅ Vacaciones aprobadas: ${w.name}`:`Solicitud de vacaciones no aprobada: ${w.name}`,
+        html:mailHtml(tipo,d,url),worker:w.name});
+    }
+  }
+  return out;
+}
+
 function seed(){
   const O='FEN Oficina central',SV='FEN Servicios',T='FEN Taller - San Felipe';
   const list=[
@@ -95,6 +200,8 @@ function fix(db){
   db.bk=db.bk||{at:0,by:'',changes:0,since:0};   // copia de seguridad: última descarga y cambios desde entonces
   if(db.active===undefined)db.active=null;
   if(db.activeOk===undefined)db.activeOk=true;
+  db.cfg=Object.assign({mail:'instant',list:[],listOnDecision:false},db.cfg||{});
+  (db.workers||[]).forEach(w=>{if(!w.av)w.av=defaultAv(w)});
   return db;
 }
 const used=(db,id)=>db.requests.reduce((s,r)=>r.workerId===id&&r.status!=='rechazada'?s+r.days:s,0);
@@ -128,7 +235,7 @@ function backupInfo(db,now){
 function publicState(db,s,now){
   const me=s&&s.w?W(db,s.w):null,adm=isAdminSession(s,now);
   return {
-    workers:db.workers.map(w=>({id:w.id,name:w.name,area:w.area,total:w.total,emoji:w.emoji,color:w.color,isAdmin:!!w.isAdmin})),
+    workers:db.workers.map(w=>({id:w.id,name:w.name,area:w.area,total:w.total,emoji:w.emoji,color:w.color,av:w.av||defaultAv(w),isAdmin:!!w.isAdmin})),
     requests:db.requests.map(r=>({id:r.id,workerId:r.workerId,start:r.start,end:r.end,days:r.days,status:r.status,
       createdAt:r.createdAt,decidedAt:r.decidedAt||null})),
     active:db.active,queue:db.queue.slice(),today:today(),
@@ -262,7 +369,7 @@ function act(db,b,env,now,ip,tok){
       delete db.fails[t];credit(db,ip,now);
       s.adminUntil=now+ADMIN_MS;s.adminName=name;if(!s.w)s.exp=Math.max(s.exp,s.adminUntil);
       log(db,now,name,'Abrió el panel de administrador');
-      return OK({pins:pins(db),log:db.log.slice(0,80)});
+      return OK({pins:pins(db),emails:Object.fromEntries(db.workers.map(w=>[w.id,w.email||''])),cfg:db.cfg,log:db.log.slice(0,80)});
     }
     case 'adminLogout':s.adminUntil=0;if(!s.w)delete db.sessions[tok];return OK({},s.w?undefined:'');
     case 'authorizeCancel':{             // un administrador autoriza, con su PIN, anular un periodo guardado
@@ -318,14 +425,16 @@ function act(db,b,env,now,ip,tok){
       log(db,now,me.name,`Solicitó ${out.map(x=>frange(x.start,x.end)).join(', ')} (${ndias(total)})`);
       delete db.missed[me.id];delete db.lost[me.id];
       nextTurn(db,now);
-      return OK({saved:out,next:db.active});
+      const res=OK({saved:out,next:db.active});
+      res.mails=buildMails(db,env,'nueva',db.requests.slice(-out.length),me.name);
+      return res;
     }
   }
   /* ----- acciones del administrador (sesión de administrador vigente) ----- */
   if(!isAdminSession(s,now))return E(403,'admin','Tu sesión de administrador terminó. Vuelve a ingresar tu PIN de administrador.');
   if(me&&!me.isAdmin){s.adminUntil=0;return E(403,'admin','Ya no tienes permiso de administrador.')}
   const an=s.adminName;
-  const done=x=>OK(Object.assign({pins:pins(db),log:db.log.slice(0,80)},x||{}));
+  const done=x=>OK(Object.assign({pins:pins(db),emails:Object.fromEntries(db.workers.map(w=>[w.id,w.email||''])),cfg:db.cfg,log:db.log.slice(0,80)},x||{}));
   switch(b.action){
     case 'adminData':return done();
     case 'pass':{const w=W(db,db.active);nextTurn(db,now);log(db,now,an,`Pasó el turno${w?` de ${w.name}`:''}`);return done({next:db.active})}
@@ -337,7 +446,8 @@ function act(db,b,env,now,ip,tok){
       r.status=b.ok?'aprobada':'rechazada';r.decidedAt=new Date(now).toISOString();r.seen=false;
       const w=W(db,r.workerId);
       log(db,now,an,`${b.ok?'Aprobó':'Rechazó'} ${frange(r.start,r.end)} de ${w?w.name:'—'}`);
-      return done();
+      const res=done();res.mails=buildMails(db,env,r.status,[r],an);
+      return res;
     }
     case 'cancelReq':{
       const r=db.requests.find(x=>x.id===b.id);
@@ -362,15 +472,18 @@ function act(db,b,env,now,ip,tok){
       if(!validPin(pin))return E(400,'data','El PIN debe tener entre 4 y 6 números.');
       if(db.workers.some(q=>q.pin===pin&&(!w||q.id!==w.id)))return E(400,'data','Ese PIN ya está en uso. Elige otro.');
       const isAdmin=x.isAdmin!=null?!!x.isAdmin:w?!!w.isAdmin:false;
+      const email=x.email!=null?cleanEmail(x.email):w?w.email||'':'';
+      if(x.email!=null&&String(x.email).trim()&&!email)return E(400,'data','Ese correo no es válido.');
       if(w&&w.isAdmin&&!isAdmin&&db.workers.filter(q=>q.isAdmin).length<=1)return E(400,'data','Debe quedar al menos un administrador.');
       if(!w){w={id:uid()};db.workers.push(w)}
       const pinChanged=!isNew&&w.pin!==pin,lostAdmin=!isNew&&w.isAdmin&&!isAdmin;
-      Object.assign(w,{name,area,total,emoji,color,pin,isAdmin});
+      const av=cleanAv(x.av,w.av||defaultAv({id:w.id,name}));
+      Object.assign(w,{name,area,total,emoji,color,pin,isAdmin,email,av});
       for(const k in db.sessions){        // cambiar el PIN cierra las sesiones de esa persona
         const q=db.sessions[k];if(q.w!==w.id||k===tok)continue;
         if(pinChanged)delete db.sessions[k];else if(lostAdmin)q.adminUntil=0;
       }
-      log(db,now,an,isNew?`Agregó a ${name}`:`Editó a ${name}${pinChanged?' (cambió su PIN)':''}`);
+      log(db,now,an,isNew?`Agregó a ${name}`:x.area!=null&&Object.keys(x).length<=2?`Movió a ${name} a ${area}`:`Editó a ${name}${pinChanged?' (cambió su PIN)':''}`);
       return done({id:w.id});
     }
     case 'delWorker':{
@@ -398,6 +511,14 @@ function act(db,b,env,now,ip,tok){
       log(db,now,an,'Descargó una copia de seguridad');
       return done({db:c});
     }
+    case 'saveCfg':{                     // avisos por correo
+      const x=b.cfg||{};
+      if(x.mail!=null){if(!['instant','daily','off'].includes(x.mail))return E(400,'data','Opción no válida.');db.cfg.mail=x.mail}
+      if(x.list!=null)db.cfg.list=cleanList(x.list);
+      if(x.listOnDecision!=null)db.cfg.listOnDecision=!!x.listOnDecision;
+      log(db,now,an,'Cambió los avisos por correo');
+      return done();
+    }
     case 'import':{
       const src=b.db;
       if(!src||!Array.isArray(src.workers)||!Array.isArray(src.requests))return E(400,'data','El archivo no es una copia válida.');
@@ -409,7 +530,8 @@ function act(db,b,env,now,ip,tok){
         const t=parseInt(x.total,10);
         ws.push({id:String(x.id),name:String(x.name).trim().slice(0,60),area:AREAS.includes(x.area)?x.area:AREAS[0],
           total:t>=0&&t<=60?t:15,emoji:String(x.emoji||'🙂').slice(0,8),
-          color:/^#[0-9a-f]{6}$/i.test(x.color||'')?x.color:PALETTE[ws.length%PALETTE.length],pin,isAdmin:!!x.isAdmin});
+          color:/^#[0-9a-f]{6}$/i.test(x.color||'')?x.color:PALETTE[ws.length%PALETTE.length],pin,isAdmin:!!x.isAdmin,
+          email:cleanEmail(x.email),av:cleanAv(x.av,defaultAv({id:String(x.id),name:String(x.name)}))});
       }
       if(!ws.length)return E(400,'data','La copia no tiene trabajadores.');
       if(!ws.some(w=>w.isAdmin))ws.forEach(w=>{if(ADMINS.includes(w.name.toLowerCase()))w.isAdmin=true});
@@ -471,7 +593,7 @@ async function handle(store,req,env){
   });
 }
 
-return {AREAS,PALETTE,EMOJIS,HOLIDAYS,ADMINS,STATUS,RANGE_START,RANGE_END,TURN_MS,SESSION_MS,ADMIN_MS,
+return {AV,defaultAv,mailHtml,digestMail,AREAS,PALETTE,EMOJIS,HOLIDAYS,ADMINS,STATUS,RANGE_START,RANGE_END,TURN_MS,SESSION_MS,ADMIN_MS,
   pad,key,parse,fmt,addDays,isWeekend,isWorkday,eachDay,workdays,today,byStart,isOpen,validPin,
   seed,handle,backupStatus:(db,now)=>backupInfo(fix(db),now||Date.now())};
 });

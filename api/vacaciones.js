@@ -4,7 +4,10 @@
    La sesión viaja en una cookie segura (HttpOnly, Secure, SameSite=Strict) que la página no puede leer.
    Datos: Upstash Redis (Vercel → Almacenamiento). Variables de entorno:
      KV_REST_API_URL + KV_REST_API_TOKEN   (o UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
-     ADMIN_MASTER_PIN                      PIN maestro del administrador (llave de respaldo) */
+     ADMIN_MASTER_PIN                      PIN maestro del administrador (llave de respaldo)
+     RESEND_API_KEY                        avisos por correo (nueva solicitud, aprobada, rechazada). Sin ella no se envían.
+     AVISO_EMAIL                           correo(s) que siempre reciben los avisos de administrador, separados por coma
+     AVISO_FROM / PORTAL_URL               opcionales: remitente y dirección del portal para los enlaces */
 const Core=require('../core.js');
 
 const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL;
@@ -33,6 +36,18 @@ const store={
     await redis(['EVAL',"if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end",'1',LOCK,t]);
   }
 };
+/* Envía los correos que armó core.js. Un error de correo nunca bloquea la acción: solo queda en el registro de Vercel. */
+async function sendMails(ms){
+  const key=process.env.RESEND_API_KEY;
+  if(!key||!ms||!ms.length)return;
+  const from=process.env.AVISO_FROM||'Portal Vacaciones FEN <onboarding@resend.dev>';
+  const rs=await Promise.allSettled(ms.map(m=>fetch('https://api.resend.com/emails',{method:'POST',
+    headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
+    signal:AbortSignal.timeout(6000),
+    body:JSON.stringify({from,to:m.to,cc:m.cc&&m.cc.length?m.cc:undefined,subject:m.subject,html:m.html})})
+    .then(async r=>{if(!r.ok)throw new Error('Resend '+r.status+': '+(await r.text()).slice(0,200))})));
+  rs.forEach(x=>{if(x.status==='rejected')console.error('Aviso por correo no enviado:',x.reason&&x.reason.message)});
+}
 function readCookie(req){
   const m=String(req.headers.cookie||'').match(/(?:^|;\s*)fen_s=([a-f0-9]{48})/);
   return m?m[1]:null;
@@ -50,7 +65,8 @@ module.exports=async(req,res)=>{
   if(typeof body==='string'){try{body=JSON.parse(body)}catch(e){body=null}}
   const ip=String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'?';
   try{
-    const r=await Core.handle(store,{method:req.method,body,ip,session:readCookie(req)},{ADMIN_MASTER_PIN:process.env.ADMIN_MASTER_PIN});
+    const r=await Core.handle(store,{method:req.method,body,ip,session:readCookie(req)},{ADMIN_MASTER_PIN:process.env.ADMIN_MASTER_PIN,AVISO_EMAIL:process.env.AVISO_EMAIL,PORTAL_URL:process.env.PORTAL_URL});
+    if(r.mails&&r.mails.length)await sendMails(r.mails);
     if(r.setSession!==undefined){
       res.setHeader('Set-Cookie',r.setSession
         ?`${COOKIE}=${r.setSession}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.floor(Core.SESSION_MS/1000)}`
