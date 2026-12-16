@@ -599,7 +599,7 @@ function setLoginMode(master){
   setTimeout(()=>(master?$('lPin'):$('lName')).focus(),30);
 }
 function toLogin(msg){
-  clearTimeout(pollT);
+  clearTimeout(pollT);clearTimeout(outT);hadTurn=false;
   S.db=null;S.pins={};S.log=[];S.editing=null;S.editFor=undefined;S.sig='';S.shownUnseen='';S.nOpen=-1;S.emails={};S.cfg=null;clearSel();
   $('layout').hidden=true;$('hright').hidden=true;$('pause').hidden=true;$('bkBar').hidden=true;$('modal').hidden=true;
   $('login').hidden=false;document.title=TITLE;
@@ -629,7 +629,7 @@ function startApp(st){
   S.db=null;setState(st);
   render();
   if(isAdmin())refreshAdmin();
-  lastAct=Date.now();schedule();
+  lastAct=Date.now();warned=false;schedule();idleCheck();
 }
 
 /* ---------- PIN (ventana) ---------- */
@@ -812,7 +812,7 @@ function avSvg(a,square){
   a=a||{};const H=HAIRP[a.hair]||HAIRP.corto,ok=v=>HX.test(v||'');
   const sk=ok(a.skin)?a.skin:'#efc4a2',hc=ok(a.hc)?a.hc:'#3f2a20',sh=ok(a.shirt)?a.shirt:'#203a5e',bg=ok(a.bg)?a.bg:'#eee3cc',dk=shade(sk,-.12);
   const curls=H.c?H.c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hc}"/>`).join('')+`<path d="M31 45C30 33 39 27 50 27S70 33 69 45C65 37 58 34 50 34S35 37 31 45Z" fill="${hc}"/>`:'';
-  return `<svg viewBox="${square==='tall'?'6 -2 88 116.2':'0 0 100 100'}" aria-hidden="true">${square==='tall'?`<rect y="0" width="100" height="130" fill="${bg}"/><path d="M14.6 100C14 112 13.5 122 13 130H87C86.5 122 86 112 85.4 100Z" fill="${sh}"/>`:square?`<rect width="100" height="100" fill="${bg}"/>`:`<circle cx="50" cy="50" r="50" fill="${bg}"/>`}
+  return `<svg viewBox="${square==='tall'?'6 -2 88 116.2':'0 0 100 100'}"${square==='tall'?' preserveAspectRatio="xMidYMid slice"':''} aria-hidden="true">${square==='tall'?`<rect x="-40" y="-60" width="180" height="200" fill="${bg}"/><path d="M14.6 100C14 112 13.5 122 13 130H87C86.5 122 86 112 85.4 100Z" fill="${sh}"/>`:square?`<rect width="100" height="100" fill="${bg}"/>`:`<circle cx="50" cy="50" r="50" fill="${bg}"/>`}
 <path d="M15 101C16 84 29 75.5 42 73.5H58C71 75.5 84 84 85 101Z" fill="${sh}"/><path d="M15 101C16 84 29 75.5 42 73.5H44C33 77 24 86 23 101Z" fill="${shade(sh,.25)}" opacity=".35"/>
 ${H.b?`<path d="${H.b}" fill="${hc}"/>`:''}<path d="M43 58H57V74L50 84.5L43 74Z" fill="${sk}"/><path d="M43 62Q50 67 57 62V58H43Z" fill="${dk}" opacity=".55"/>
 ${sh.toLowerCase()==='#f2efe8'?'<path d="M43 74L50 84.5L57 74" fill="none" stroke="#c9c3b6" stroke-width="1.5"/>':''}
@@ -1295,10 +1295,30 @@ addEventListener('resize',()=>{const c=colsFor();if(c!==S.cols&&S.db){S.cols=c;r
 /* ---------- actualización inteligente (ahorra datos) ----------
    · tu turno: avisa "sigo aquí" cada 20 s      · eres el siguiente en la fila: revisa cada 6 s
    · en la fila más atrás: cada 15 s            · el resto: cada 30 s
-   · pestaña oculta: no consulta nada            · sin tocar la página: se pausa (5 min; 8 min con turno; 30 min en la fila) */
+   · pestaña oculta: no consulta nada            · sin tocar la página: se pausa (5 min; 8 min con turno; 15 min en la fila) */
 let pollT=null,lastAct=Date.now(),paused=false,warned=false;
 const every=()=>isMine()?20000:qpos()===1?6000:qpos()?15000:30000;
-const idleLimit=()=>isMine()?8*MIN:qpos()?30*MIN:5*MIN;
+const idleLimit=()=>isMine()?8*MIN:qpos()?15*MIN:5*MIN;
+/* cierre automático sin uso → vuelve al inicio: 5 min en general · 15 min esperando en la fila (aviso 1 min antes) */
+const outLim=()=>S.db&&!isMine()&&qpos()?15*MIN:5*MIN;let outT=null,outBusy=false;
+async function autoOut(){
+  if(!S.db||outBusy)return;
+  const lim=outLim();
+  outBusy=true;clearTimeout(outT);
+  try{if(isMine()||qpos())await call({action:'leave'});await call({action:'logout'})}catch(e){}
+  outBusy=false;toLogin(`Sesión cerrada por ${lim/MIN} minutos sin uso. Vuelve a ingresar.`);
+}
+let seenAt=0;
+function markSeen(){const n=Date.now();if(n-seenAt<10000)return;seenAt=n;try{localStorage.setItem('fen_seen',String(n));localStorage.setItem('fen_lim',String(outLim()))}catch(e){}}
+let hadTurn=false;
+function idleCheck(){
+  clearTimeout(outT);if(!S.db)return;
+  const mine=isMine();if(mine&&!hadTurn){lastAct=Date.now();warned=false}hadTurn=mine;  // al llegarle el turno: 5 min completos desde ese momento
+  const idle=Date.now()-lastAct,OUT=outLim(),WARN=OUT-MIN;if(idle<OUT)markSeen();
+  if(idle>=OUT){autoOut();return}
+  if(idle>=WARN&&!warned){warned=true;chime();toast('warn','Sin actividad: la sesión se cerrará en 1 minuto. Toca la pantalla para seguir.')}
+  outT=setTimeout(idleCheck,Math.min(15000,Math.max(1000,(idle<WARN?WARN:OUT)-idle)));
+}
 function schedule(){clearTimeout(pollT);if(S.db)pollT=setTimeout(poll,every())}
 const editingNow=()=>{const a=document.activeElement;return !!(a&&a.dataset&&a.dataset.wf)};
 async function poll(){
@@ -1306,29 +1326,33 @@ async function poll(){
   if(!S.db||document.hidden)return;
   const idle=Date.now()-lastAct;
   if(idle>idleLimit()){paused=true;$('pause').hidden=false;return}
-  if(isMine()&&idle>6*MIN&&!warned){warned=true;chime();toast('warn','¿Sigues ahí? Toca la pantalla para mantener tu turno.')}
   if(!S.busy){
     const j=await call(isMine()?{action:'ping'}:null);
     if(j.code==='auth'){toLogin(j.error);return}
     if(j.state&&!S.busy&&S.db){
       const changed=setState(j.state);
       if(changed&&!editingNow())render();
+      if(changed)idleCheck();
       if(changed&&isAdmin())refreshAdmin();
     }
   }
   schedule();
 }
 function wake(){
-  lastAct=Date.now();warned=false;
+  if(S.db&&isMine()&&!hadTurn)idleCheck();
+  if(S.db&&Date.now()-lastAct>=outLim()){autoOut();return}
+  lastAct=Date.now();warned=false;idleCheck();
   if(paused){paused=false;$('pause').hidden=true;poll()}
 }
 ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
-addEventListener('mousemove',()=>{lastAct=Date.now();if(paused)wake()},{passive:true});
+addEventListener('mousemove',()=>{if(S.db&&Date.now()-lastAct>=outLim()){autoOut();return}lastAct=Date.now();if(paused||warned)wake()},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}});
 
 async function boot(){
   if(DEMO){$('outBtn').hidden=false;renderOut()}
   const j=await call(null);
+  let seen=0,lim=5*MIN;try{seen=+localStorage.getItem('fen_seen')||0;lim=+localStorage.getItem('fen_lim')||lim}catch(e){}
+  if(j.state&&seen&&Date.now()-seen>=lim){await call({action:'leave'});await call({action:'logout'});toLogin(`Sesión cerrada por ${lim/MIN} minutos sin uso. Vuelve a ingresar.`);return}
   if(j.state){startApp(j.state)}
   else toLogin(j.code==='auth'?'':(j.error||'No se pudo conectar con el servidor.'));
   if(DEMO)toast('warn',`Modo de prueba local: los datos quedan solo en este navegador. PIN maestro de prueba: ${DEMO_MASTER}.`);
