@@ -205,6 +205,7 @@ function fix(db){
   return db;
 }
 const used=(db,id)=>db.requests.reduce((s,r)=>r.workerId===id&&r.status!=='rechazada'?s+r.days:s,0);
+const hasOpen=(db,id)=>db.requests.some(r=>r.workerId===id&&isOpen(r.status));
 const pins=db=>Object.fromEntries(db.workers.map(w=>[w.id,w.pin]));
 const W=(db,id)=>db.workers.find(w=>w.id===id);
 function log(db,now,who,what){
@@ -386,6 +387,7 @@ function act(db,b,env,now,ip,tok){
   }
   if(me)switch(b.action){
     case 'enter':{                       // tomar el turno, o entrar a la fila
+      if(hasOpen(db,me.id))return E(409,'pending','Tienes una solicitud esperando la respuesta del administrador. Podrás pedir más días cuando la apruebe o la rechace.');   // una solicitud a la vez: primero responde el administrador
       let role,pos=0;
       if(!db.active||db.active===me.id){db.queue=db.queue.filter(q=>q!==me.id);db.active=me.id;role='active';confirmTurn(db,me.id,now)}
       else{if(!db.queue.includes(me.id))db.queue.push(me.id);pos=db.queue.indexOf(me.id)+1;role='queued';delete db.lost[me.id]}
@@ -400,6 +402,7 @@ function act(db,b,env,now,ip,tok){
       return OK({next:db.active});
     case 'save':{                        // guarda uno o varios periodos y pasa el turno
       if(db.active!==me.id)return E(409,'turn','Tu turno terminó. Pulsa "Elegir mis días" para tomarlo de nuevo.');
+      if(hasOpen(db,me.id)){nextTurn(db,now);return E(409,'pending','Tienes una solicitud esperando la respuesta del administrador. Podrás pedir más días cuando la apruebe o la rechace.')}
       const ps=Array.isArray(b.periods)?b.periods:[];
       if(!ps.length||ps.length>40)return E(400,'data','Marca al menos un periodo.');
       const mine=db.requests.filter(r=>r.workerId===me.id&&r.status!=='rechazada');

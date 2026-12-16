@@ -703,7 +703,8 @@ async function saveRequest(){
   notice(m,'Solicitud enviada',sv.map(x=>`• ${frange(x.start,x.end)} · ${dh(x.days)}${x.status==='revision'?' (fecha ya tomada en tu área)':''}`).join('\n')
     +(sv.length>1?`\nTotal: ${dh(tot)}.`:'')+'\n'+(anyConf
     ?'Una o más fechas ya fueron tomadas por alguien de tu área. Se revisará con el administrador de vacaciones y se te responderá en breve.'
-    :'Tu solicitud quedó pendiente de aprobación del administrador. Verás la respuesta aquí cuando ingreses.'));
+    :'Tu solicitud quedó pendiente de aprobación del administrador. Verás la respuesta aquí cuando ingreses.')
+    +'\nHasta que el administrador responda, no podrás cambiarla ni pedir más días.');
 }
 
 /* ---------- calendario ---------- */
@@ -726,8 +727,10 @@ function conflictWith(a,b){
     return workdays(r.start<a?a:r.start,r.end>b?b:r.end).length>0;
   });
 }
+const myOpen=()=>{const m=me();return m?S.db.requests.filter(r=>r.workerId===m.id&&isOpen(r.status)).sort(byStart):[]};
 function notMyTurnMsg(){
   const a=active(),q=qpos();
+  if(myOpen().length&&!isMine())return 'Tu solicitud está esperando la respuesta del administrador. Podrás pedir más días cuando la apruebe o la rechace.';
   return q?`Aún no es tu turno: estás en la fila (posición ${q}).`
     :a?`Ahora elige ${a.name}. Pulsa "Entrar a la fila" para pedir tu turno.`
     :'Pulsa "Elegir mis días" para tomar el turno.';
@@ -964,7 +967,9 @@ function renderGest(){
   if(!m)status='<div class="empty">Sesión de administrador general.<br>Usa el panel del administrador más abajo.</div>';
   else{
     let box;
-    if(isMine())box='<div class="lockline"><span class="okpin">🔓 Es tu turno: marca tus días y pulsa "Guardar solicitud".</span></div>';
+    const op=myOpen();
+    if(op.length&&!isMine())box=`<div class="lockline"><span>🔒 <b>Solicitud enviada, esperando respuesta.</b><br>${op.map(r=>`${frange(r.start,r.end)} · ${dd(r.days)}`).join('<br>')}<br>Podrás pedir más días cuando el administrador la apruebe o la rechace.</span></div>`;
+    else if(isMine())box='<div class="lockline"><span class="okpin">🔓 Es tu turno: marca tus días y pulsa "Guardar solicitud".</span></div>';
     else if(q)box=`<div class="lockline"><span>⏳ Estás en la fila (posición ${q})${a?`. Ahora elige ${esc(a.name)}`:''}.<br>Deja esta página abierta: sonará un aviso. Si bloqueas el celular, al llegar tu turno tienes 10 minutos para volver.</span></div>
       <button class="btn ghost" data-act="leave">Salir de la fila</button>`;
     else if(!a)box='<button class="btn primary" data-act="enter">Elegir mis días</button>';
