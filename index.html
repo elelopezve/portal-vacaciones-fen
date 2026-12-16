@@ -741,7 +741,8 @@ function clickDay(s){
   const {own}=maps();
   if(own[s]&&!S.pick){
     const r=own[s];
-    askPin({title:'Anular vacaciones',sub:`${m.name} · ${frange(r.start,r.end)} (${dd(r.days)}). Las vacaciones guardadas solo se anulan con autorización: un administrador debe ingresar su PIN.`,
+    if(isOpen(r.status)){toast('info','Esta solicitud está esperando respuesta: no se puede anular ni cambiar hasta que un administrador la apruebe o la rechace.');return}
+    askPin({title:'Anular vacaciones',sub:`${m.name} · ${frange(r.start,r.end)} (${dd(r.days)}). Las vacaciones guardadas solo se anulan con autorización: ${m.isAdmin?'otro administrador (no tú)':'un administrador'} debe ingresar su PIN.`,
       ok:'Autorizar',verify:p=>act({action:'authorizeCancel',id:r.id,pin:p}),
       onOk:()=>toast('info','Anulación autorizada. Los días volvieron a tu saldo.')});
     return;

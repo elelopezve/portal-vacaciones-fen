@@ -376,9 +376,11 @@ function act(db,b,env,now,ip,tok){
     case 'authorizeCancel':{             // un administrador autoriza, con su PIN, anular un periodo guardado
       const r=db.requests.find(x=>x.id===b.id);
       if(!r||!me||r.workerId!==me.id)return E(404,'data','Ese periodo ya no existe.');
+      if(isOpen(r.status))return E(409,'pending','Esta solicitud está esperando respuesta: no se puede anular ni cambiar hasta que un administrador la apruebe o la rechace.');
       const t='c:'+me.id+'|'+ip,g=guard(db,t,ip,now);if(g)return g;
       const a=adminByPin(db,b.pin,env);
       if(!a){log(db,now,who,'Intento fallido de autorizar una anulación');return bad(db,t,ip,now,'PIN de administrador incorrecto.')}
+      if(a.id===me.id){log(db,now,who,'Intentó autorizar su propia anulación');return E(403,'self','No puedes autorizar la anulación de tus propias vacaciones: debe ingresar su PIN otro administrador.')}
       delete db.fails[t];
       db.requests=db.requests.filter(x=>x.id!==r.id);
       log(db,now,a.name,`Autorizó anular ${frange(r.start,r.end)} de ${me.name}`);
