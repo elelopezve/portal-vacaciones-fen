@@ -320,6 +320,8 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .seg2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .seg2 button{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;color:#cfd8e6;cursor:pointer}
 .seg2 button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.c.day{-webkit-touch-callout:none}
+.c.drg .n{background:rgba(225,38,29,.55);color:#fff;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .chkline{display:flex;align-items:center;gap:9px;font-size:13px;color:#cfd8e6;margin-top:10px}
 .chkline input{width:18px;height:18px;accent-color:var(--red)}
 .mailrow{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;border-top:1px solid var(--line)}
@@ -748,25 +750,80 @@ function clickDay(s){
     return;
   }
   if(!isMine()){toast('info',notMyTurnMsg());return}
-  const hit=!S.pick&&selAt(s);
-  if(hit){S.sels=S.sels.filter(x=>x!==hit);render();toast('info',`Periodo quitado: ${frange(hit.start,hit.end)}.`);return}
-  if(S.pick){
-    const p=S.pick,a=s<p?s:p,b=s<p?p:s;
-    const n=workdays(a,b).length;
-    S.pick=null;
-    if(!n){render();toast('err','Ese periodo no tiene días hábiles.');return}
-    if(eachDay(a,b).some(x=>own[x])){render();toast('err','Ya tienes vacaciones dentro de ese periodo.');return}
-    if(S.sels.some(x=>x.start<=b&&a<=x.end)){render();toast('err','Ese periodo se cruza con otro que ya marcaste.');return}
-    const disp=avail(m)-selN();
-    if(n>disp){render();alarm();toast('err',`Rechazado: el periodo suma ${dh(n)} y solo te quedan ${disp} disponibles.`);return}
-    const conflict=conflictWith(a,b);
-    S.sels.push({start:a,end:b,n,conflict});S.sels.sort(byStart);render();
-    if(conflict)toast('warn','Esa fecha ya fue tomada. Se revisará con el administrador de vacaciones y se te responderá en breve.');
-    return;
-  }
-  if(avail(m)-selN()<=0){alarm();toast('err','Ya no te quedan días disponibles para marcar otro periodo.');return}
-  S.pick=s;render();
+  toggleDay(s);
 }
+/* ---------- selección: clic = día suelto, mantener y arrastrar = periodo ---------- */
+const isWD=s=>workdays(s,s).length>0;
+const selDays=()=>S.sels.flatMap(x=>workdays(x.start,x.end));
+function setSel(set){
+  // Agrupa los días hábiles marcados en periodos (se unen si entre ellos no hay días hábiles)
+  const out=[];
+  [...set].sort().forEach(d=>{
+    const l=out[out.length-1];
+    if(l&&workdays(l.end,d).length===2)l.end=d;else out.push({start:d,end:d});
+  });
+  S.sels=out.map(x=>({...x,n:workdays(x.start,x.end).length,conflict:conflictWith(x.start,x.end)}));
+}
+function toggleDay(s){
+  const m=me(),set=new Set(selDays());
+  if(set.has(s)){set.delete(s);setSel(set);render();toast('info',`Día quitado: ${fd(s)}.`);return}
+  if(!isWD(s)){toast('err','Ese día no es hábil (fin de semana o feriado).');return}
+  if(avail(m)-selN()<=0){alarm();toast('err','Ya no te quedan días disponibles para marcar.');return}
+  set.add(s);setSel(set);render();
+  if(conflictWith(s,s))toast('warn','Esa fecha ya fue tomada. Se revisará con el administrador de vacaciones y se te responderá en breve.');
+}
+function addRange(a,b){
+  const m=me();if(!m||!isMine())return;
+  if(a<TODAY)a=TODAY;if(b<a){render();return}
+  const {own}=maps(),set=new Set(selDays());
+  const days=workdays(a,b);
+  if(!days.length){render();toast('err','Ese periodo no tiene días hábiles.');return}
+  if(eachDay(a,b).some(x=>own[x])){render();toast('err','Ya tienes vacaciones dentro de ese periodo.');return}
+  const nuevos=days.filter(d=>!set.has(d)),disp=avail(m)-selN();
+  if(nuevos.length>disp){render();alarm();toast('err',`Rechazado: el periodo suma ${dh(nuevos.length)} y solo te quedan ${disp} disponibles.`);return}
+  nuevos.forEach(d=>set.add(d));setSel(set);render();
+  if(conflictWith(a,b))toast('warn','Esa fecha ya fue tomada. Se revisará con el administrador de vacaciones y se te responderá en breve.');
+}
+/* arrastre para periodos: mouse = presionar y mover; táctil = mantener presionado ~0,4 s y deslizar */
+let DR=null;
+function selDragTo(x,y){
+  const el=document.elementFromPoint(x,y),c=el&&el.closest('#cal [data-day]');
+  if(!c||c.dataset.day===DR.b)return;
+  DR.b=c.dataset.day;selDragPaint();
+}
+// Vista previa sin redibujar el calendario (en celular, redibujar cortaría el gesto)
+function selDragPaint(clear){
+  const a=DR&&(DR.a<DR.b?DR.a:DR.b),b=DR&&(DR.a<DR.b?DR.b:DR.a);
+  document.querySelectorAll('#cal [data-day]').forEach(c=>c.classList.toggle('drg',!clear&&c.dataset.day>=a&&c.dataset.day<=b));
+}
+function selDragEnd(ok){
+  if(!DR)return;clearTimeout(DR.t);
+  const d=DR;DR=null;
+  if(!d.on)return;
+  selDragPaint(true);S.noClick=true;setTimeout(()=>S.noClick=false,350);
+  if(ok)addRange(d.a<d.b?d.a:d.b,d.a<d.b?d.b:d.a);
+}
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('#cal [data-day]');
+  if(!c||e.button>0||!S.db||!me()||!isMine()||c.dataset.day<TODAY)return;
+  DR={a:c.dataset.day,b:c.dataset.day,touch:e.pointerType!=='mouse',on:false,x:e.clientX,y:e.clientY,t:0};
+  if(DR.touch)DR.t=setTimeout(()=>{if(!DR)return;DR.on=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}selDragPaint()},400);
+});
+document.addEventListener('pointermove',e=>{
+  if(!DR)return;
+  if(!DR.on){
+    if(DR.touch){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)>10)selDragEnd(false);return}
+    const c=document.elementFromPoint(e.clientX,e.clientY);const d=c&&c.closest('#cal [data-day]');
+    if(d&&d.dataset.day!==DR.a){DR.on=true;e.preventDefault()}else return;
+  }
+  selDragTo(e.clientX,e.clientY);
+});
+document.addEventListener('touchmove',e=>{if(DR&&DR.on){e.preventDefault();const t=e.touches[0];selDragTo(t.clientX,t.clientY)}},{passive:false});
+document.addEventListener('pointerup',()=>selDragEnd(true));
+document.addEventListener('touchend',()=>{if(DR&&DR.on)selDragEnd(true)});
+document.addEventListener('pointercancel',()=>{if(DR&&!DR.on)selDragEnd(false)});
+document.addEventListener('contextmenu',e=>{if(DR||e.target.closest('#cal [data-day]'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(DR)e.preventDefault()});
 function monthHTML(y,m,own,others){
   const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
   let cells='';
@@ -918,14 +975,14 @@ function renderCal(){
   if(!m)hint='Sesión de administrador general: el calendario muestra las vacaciones de todos.';
   else if(!isMine())hint=notMyTurnMsg();
   else if(S.pick)hint=`Inicio <strong>${fd(S.pick)}</strong>. Ahora marca el día final, o el mismo día si es un día suelto.`;
-  else if(!S.sels.length)hint=`<strong>${esc(m.name)}</strong>: es tu turno, haz clic en el día de inicio.`;
-  else hint=`<span class="row" style="flex-wrap:wrap;gap:6px 8px"><span>${S.sels.map(x=>`<strong>${frange(x.start,x.end)}</strong> (${x.n})`).join(' + ')} · total ${dh(selN())}. Puedes marcar otro periodo o guardar; al guardar se enviará al administrador y ya no podrás cambiarla.</span>${S.sels.some(x=>x.conflict)?'<span class="pill p-revision">En revisión</span>':''}</span>`;
+  else if(!S.sels.length)hint=`<strong>${esc(m.name)}</strong>: es tu turno. Toca un día para marcarlo, o mantén presionado y arrastra para marcar un periodo.`;
+  else hint=`<span class="row" style="flex-wrap:wrap;gap:6px 8px"><span>${S.sels.map(x=>`<strong>${frange(x.start,x.end)}</strong> (${x.n})`).join(' + ')} · total ${dh(selN())}. Toca un día para agregarlo o quitarlo, o arrastra para sumar un periodo; al guardar se enviará al administrador y ya no podrás cambiarla.</span>${S.sels.some(x=>x.conflict)?'<span class="pill p-revision">En revisión</span>':''}</span>`;
   const btn=isMine()?`<button class="btn primary" id="saveBtn" data-act="save" ${S.busy?'disabled':''}>Guardar solicitud</button>`
     :isAdmin()&&a?`<button class="btn primary" id="saveBtn" data-act="save">Pasar turno de ${esc(a.name.split(' ')[0])}</button>`
     :'<button class="btn primary" id="saveBtn" disabled>Guardar solicitud</button>';
   $('cal').innerHTML=`
     <div class="calhead">
-      <div><h2>Solicitar Vacaciones</h2><div class="sub">Diciembre 2026 – Diciembre 2027 · primer clic inicio, segundo clic final · puedes marcar varios periodos</div></div>
+      <div><h2>Solicitar Vacaciones</h2><div class="sub">Diciembre 2026 – Diciembre 2027 · toca un día para marcarlo o quitarlo · mantén presionado y arrastra para un periodo</div></div>
       <div class="nav">
         <button class="icon" data-act="prev" aria-label="Mes anterior" ${S.offset<=0?'disabled':''}>‹</button>
         <button class="icon" data-act="next" aria-label="Mes siguiente" ${S.offset>=maxOff?'disabled':''}>›</button>
@@ -1206,7 +1263,7 @@ document.addEventListener('click',async e=>{
   if(b0&&b0.dataset.act==='mclose'){closeModal();return}
   if(!S.db)return;
   const day=e.target.closest('[data-day]');
-  if(day){clickDay(day.dataset.day);return}
+  if(day){if(S.noClick){S.noClick=false;return}clickDay(day.dataset.day);return}
   const b=b0;if(!b||b.disabled)return;
   const id=b.dataset.id;
   switch(b.dataset.act){
