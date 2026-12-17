@@ -29,7 +29,7 @@ const MAX_FAILS=5,LOCK_MS=MIN;            // 5 PIN malos para la misma persona =
 const IP_MAX=20,IP_LOCK=HOUR;             // 20 errores desde una misma conexión en 1 hora = 1 hora de bloqueo
 const TURN_MS=5*MIN;                      // el turno se libera si el equipo deja de responder 5 min
 const GRACE_MS=10*MIN;                    // cuando el turno recién llega, se espera hasta 10 min a que la persona aparezca
-const SESSION_MS=7*DAY;                   // un equipo queda autorizado 7 días
+const SESSION_MS=30*MIN;                  // una sesión de trabajador dura 30 min; luego pide el PIN de nuevo
 const ADMIN_MS=2*HOUR;                    // el modo administrador dura 2 horas
 const LOG_MAX=300;
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
