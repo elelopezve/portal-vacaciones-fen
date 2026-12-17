@@ -1208,7 +1208,7 @@ function renderBackup(){
   if(b&&isAdmin()){
     const t=bkText(b);
     $('bkInfo').className='bkinfo'+(b.due?' due':'');
-    $('bkInfo').textContent=`💾 Copia de seguridad: ${b.changes?t.changes+' sin respaldar':b.at?'todo respaldado':'sin cambios todavía'} · ${t.last}. Guarda el archivo fuera de este equipo (correo o Drive).`;
+    $('bkInfo').textContent=`💾 Copia de seguridad: ${b.changes?t.changes+' sin respaldar':b.at?'todo respaldado':'sin cambios todavía'} · ${t.last}. Se guarda sola cada día y se envía por correo a los administradores cuando hay cambios; también puedes descargarla aquí.`;
   }
 }
 async function doExport(){
